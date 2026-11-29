@@ -2,21 +2,21 @@
 # CMD Hosting Windows Rental Worker V2. Independent of Lenovo V5 and Mods Agent.
 # Only verified, paid, authorized jobs. Existing game folders NEVER overwritten.
 [CmdletBinding()]
-param([switch]$Install,[switch]$Once,[switch]$Diagnose)
+param([switch]$Install,[switch]$Once,[switch]$Diagnose,[switch]$Update)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
-$home=Join-Path $env:LOCALAPPDATA 'CMDHosting\RentalWorkerV2'
-$settings=Join-Path $home 'settings.json'
-$secretFile=Join-Path $home 'machine-token.dpapi'
-$logFile=Join-Path $home 'activity.log'
-$worker=Join-Path $home 'CMDHostingRentalWorkerV2.ps1'
+$workerHome=Join-Path $env:LOCALAPPDATA 'CMDHosting\RentalWorkerV2'
+$settings=Join-Path $workerHome 'settings.json'
+$secretFile=Join-Path $workerHome 'machine-token.dpapi'
+$logFile=Join-Path $workerHome 'activity.log'
+$worker=Join-Path $workerHome 'CMDHostingRentalWorkerV2.ps1'
 $cloud='https://cmd-hosting-cloud-agents-production.up.railway.app'
 $task='CMDHostingRentalWorkerV2'
 $modsSettings=Join-Path $env:LOCALAPPDATA 'CMDHosting\ModsAgent\settings.json'
 $legacyAuth=Join-Path $env:APPDATA 'CMDHostingAgent\auth.json'
 $portableId=Join-Path (Join-Path $env:USERPROFILE '.cmdhosting') 'host-id.json'
 $portableToken=Join-Path $env:LOCALAPPDATA 'CMDHosting\PortableAgentV2\machine-token.dpapi'
-New-Item -Path $home -ItemType Directory -Force | Out-Null
+New-Item -Path $workerHome -ItemType Directory -Force | Out-Null
 
 function Write-Log([string]$line){
  $msg=(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')+' '+$line
@@ -72,7 +72,7 @@ function Valid-Root([string]$p){
  return $root
 }
 function Download-Official([string]$name,[string]$url,[string]$marker){
- $file=Join-Path $home $name
+ $file=Join-Path $workerHome $name
  $temp=$file+'.tmp'
  Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $temp -TimeoutSec 60
  $errors=$null;$tokens=$null
@@ -97,7 +97,7 @@ function New-AgentId(){
   $portable=Json $portableId
   if([string]$portable.id -match '^host-[0-9a-f-]{36}$'){return [string]$portable.id}
  }
- $id=Join-Path $home 'agent-id.json'
+ $id=Join-Path $workerHome 'agent-id.json'
  if(Test-Path -LiteralPath $id){return [string](Json $id).agentId}
  $v='host-'+[guid]::NewGuid().ToString()
  Json-New $id @{agentId=$v}
@@ -308,6 +308,24 @@ if($Diagnose){
  if(!$ready){Write-Host 'ACTION : terminer l installation du worker puis executer -Once.';exit 2}
  exit 0
 }
+if($Update){
+ if(!$PSCommandPath -or !(Test-Path -LiteralPath $worker -PathType Leaf) -or !(Test-Path -LiteralPath $settings -PathType Leaf)){throw 'Existing worker not found; use Install first.'}
+ if([IO.Path]::GetFullPath($PSCommandPath) -ieq [IO.Path]::GetFullPath($worker)){throw 'Run Update from a separately downloaded worker file.'}
+ $updateLock=$null
+ try{
+  $updateLock=[IO.File]::Open((Join-Path $workerHome 'worker.lock'),'OpenOrCreate','ReadWrite','None')
+  $parseErrors=$null;$parseTokens=$null
+  [void][System.Management.Automation.Language.Parser]::ParseFile($PSCommandPath,[ref]$parseTokens,[ref]$parseErrors)
+  if($parseErrors -and $parseErrors.Count){throw 'Replacement worker has syntax errors.'}
+  $backup=$worker+'.before-update-'+(Get-Date -Format 'yyyyMMddHHmmssfff')+'.bak'
+  Copy-Item -LiteralPath $worker -Destination $backup -ErrorAction Stop
+  $temp=$worker+'.update.tmp'
+  Copy-Item -LiteralPath $PSCommandPath -Destination $temp -Force -ErrorAction Stop
+  Move-Item -LiteralPath $temp -Destination $worker -Force -ErrorAction Stop
+  Write-Log 'Worker updated; existing settings, pairing, scheduled task and game files preserved.'
+ }finally{if($updateLock){$updateLock.Dispose()}}
+ exit 0
+}
 if($Install){
  if(Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue){
   $configured=$false
@@ -322,7 +340,7 @@ if($Install){
    }catch{$configured=$false}
   }
   if(!$configured){throw 'Worker planifie mais configuration incomplete : lancer -Diagnose. Aucun fichier existant ne sera ecrase.'}
-  Write-Log 'Worker existant et configure : tache Windows conservee.'
+  Write-Log 'Worker existant et configure : tache Windows conservee. Utiliser -Update pour appliquer une nouvelle version.'
   exit 0
  }
  $steam=Get-Steam
@@ -349,9 +367,9 @@ if($Install){
  Write-Log ('Worker installed. Owner must authorize agent '+$id+' for rental node '+$node+' in cloud.')
  exit 0
 }
-if(!$Once){throw 'Use -Install, -Diagnose, or -Once.'}
+if(!$Once){throw 'Use -Install, -Diagnose, -Update, or -Once.'}
 $lock=$null;$job=$null;$conf=$null
-try{$lock=[IO.File]::Open((Join-Path $home 'worker.lock'),'OpenOrCreate','ReadWrite','None')}
+try{$lock=[IO.File]::Open((Join-Path $workerHome 'worker.lock'),'OpenOrCreate','ReadWrite','None')}
 catch{Write-Log 'Worker already running; no duplicate started.';exit 0}
 try{
  $conf=Json $settings
@@ -361,13 +379,13 @@ try{
  if([IO.Path]::GetFileName($steam) -ine 'steamcmd.exe' -or !(Test-Path -LiteralPath $steam -PathType Leaf)){throw 'SteamCMD missing.'}
  $ramGB=[math]::Round([double](Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
  $diskGB=[math]::Round([double](Get-PSDrive -Name $root.Substring(0,1)).Free/1GB,1)
- Send-MachineHeartbeat ([string]$conf.agentId)
  Sync-ManagedDayZ $root $steam
  $heart=Api '/v1/agents/heartbeat' @{
    agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.1';serverCount=0}
  if(!$heart.heartbeatAccepted){throw 'CMD Hosting cloud did not acknowledge this authorized machine.'}
  $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
- if(!$reply.ok -or !$reply.job){Write-Log 'No authorized paid rental work available.';exit 0}
+ if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
+ if(!$reply.PSObject.Properties['job'] -or !$reply.job){Write-Log 'No authorized paid rental work available.';exit 0}
  $job=$reply.job
  $names=@{dayz='DayZ';'ark-asa'='ARK Ascended';'ark-survival-ascended'='ARK Ascended';'arma-reforger'='Arma Reforger';'7dtd'='7 Days to Die'}
  $key=[string]$job.gameKey
