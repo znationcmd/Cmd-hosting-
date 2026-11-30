@@ -293,7 +293,7 @@ async function action(req,res,url){
   if(data.confirmed!==true)throw bad(400,'Confirme l’association de ce PC.');
   const file=path.resolve(HERE,'..','scripts','Setup-CMDHostingWorker.ps1');
   if(!(await stat(file)).isFile())throw bad(503,'Installateur absent.');
-  const script="Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$env:CMD_HOSTING_SETUP_FILE+'"'))";
+  const script=String.raw`Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$env:CMD_HOSTING_SETUP_FILE+'"'))`;
   const child=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{env:{...process.env,CMD_HOSTING_SETUP_FILE:file},windowsHide:true,stdio:'ignore'});
   await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>code===0?resolve():reject(bad(500,'Impossible d’ouvrir l’installateur Windows.')))});
   return reply(res,202,{opened:true,pairedVerified:false,note:'Termine l’association dans la fenêtre Windows. Ne partage jamais tes identifiants Steam.'});
