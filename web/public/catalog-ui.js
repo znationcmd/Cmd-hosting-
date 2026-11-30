@@ -7,7 +7,7 @@ const main=document.querySelector('main.wrap')||document.querySelector('main');
 if(!main)return;
 const section=document.createElement('section');
 section.id='cmdCatalogSection';section.className='page section hide';
-section.innerHTML='<div class="cmd-shop-top"><div><span class="cmd-kicker">CMD HOSTING / CATALOGUE DES JEUX</span><h2>Boutique de serveurs</h2><p>Explore les jeux prévus pour CMD Hosting. Les commandes seront ouvertes après la mise en place et les essais de notre machine.</p></div><div class="cmd-shop-pending"><span class="cmd-shop-dot"></span> Locations non ouvertes</div></div><div class="cmd-shop-feature"><div class="cmd-shop-feature-cover"></div><div class="cmd-shop-feature-content"><span class="cmd-shop-chip">BOUTIQUE CMD HOSTING</span><h3>ANOMALIA.<br>Survie · RP · PVP · PVE.</h3><p>ANOMALIA’Z PRIGIMALIA : zombies, dinosaures, construction et ANOMALIA Editor. Présentation du jeu CMD en pré-alpha ; hébergement dédié à valider.</p><small>Jeux compatibles en couleur · versions à vérifier en gris · aucun prix tant que le service n\'est pas ouvert.</small></div></div><div class="cmd-shop-tools"><label class="cmd-shop-search-label"><span>⌕</span><input id="cmdShopSearch" type="search" aria-label="Rechercher un jeu" placeholder="Rechercher parmi les jeux…" autocomplete="off"></label><div id="cmdShopPlatforms" class="cmd-shop-platforms" role="group" aria-label="Plateformes"></div></div><div class="cmd-shop-bottom"><div><strong id="cmdShopCount">Catalogue des jeux</strong><span id="cmdShopLegend"> &nbsp;•&nbsp; Sélectionne un jeu pour les détails</span></div><select id="cmdShopStatus" aria-label="Filtrer selon la compatibilité"><option value="all">Tous les jeux</option><option value="dedicated">Serveur dédié possible</option><option value="review">À vérifier</option><option value="restricted">Accès restreint</option></select></div><div id="cmdShopGrid" class="cmd-shop-grid" aria-live="polite"></div><p class="cmd-shop-disclaimer">Les images correspondent aux jeux, pas à une promesse de disponibilité. Les versions console et mobile nécessitent parfois une autorisation d\'éditeur ou un fournisseur exclusif. Aucun paiement ni provisionnement n\'est actif ici.</p>';
+section.innerHTML='<div class="cmd-shop-top"><div><span class="cmd-kicker">CMD HOSTING / CATALOGUE DES JEUX</span><h2>Boutique de serveurs</h2><p>Explore les jeux prévus pour CMD Hosting. Les commandes seront ouvertes après la mise en place et les essais de notre machine.</p></div><div class="cmd-shop-pending"><span class="cmd-shop-dot"></span> Locations non ouvertes</div></div><div class="cmd-shop-feature"><div class="cmd-shop-feature-cover"></div><div class="cmd-shop-feature-content"><span class="cmd-shop-chip">BOUTIQUE CMD HOSTING</span><h3>ANOMALIA.<br>Survie · RP · PVP · PVE.</h3><p>ANOMALIA’Z PRIGIMALIA : zombies, dinosaures, construction et ANOMALIA Editor. Présentation du jeu CMD en pré-alpha ; hébergement dédié à valider.</p><small>Jeux compatibles en couleur · versions à vérifier en gris · aucun prix tant que le service n\'est pas ouvert.</small></div></div><div class="cmd-shop-tools"><label class="cmd-shop-search-label"><span>⌕</span><input id="cmdShopSearch" type="search" aria-label="Rechercher un jeu" placeholder="Rechercher parmi les jeux…" autocomplete="off"></label><div id="cmdShopPlatforms" class="cmd-shop-platforms" role="group" aria-label="Plateformes"></div></div><div class="cmd-shop-bottom"><div><strong id="cmdShopCount">Catalogue des jeux</strong><span id="cmdShopLegend"> &nbsp;•&nbsp; Choisis un jeu pour configurer ton serveur</span></div><select id="cmdShopStatus" aria-label="Filtrer selon la compatibilité"><option value="all">Tous les jeux</option><option value="dedicated">Serveur dédié possible</option><option value="review">À vérifier</option><option value="restricted">Accès restreint</option></select></div><div id="cmdShopGrid" class="cmd-shop-grid" aria-live="polite"></div><p class="cmd-shop-disclaimer">Les images correspondent aux jeux, pas à une promesse de disponibilité. Les versions console et mobile nécessitent parfois une autorisation d\'éditeur ou un fournisseur exclusif. Aucun paiement ni provisionnement n\'est actif ici.</p>';
 main.append(section);
 const styles=document.createElement('style');
 styles.textContent=[
@@ -99,6 +99,24 @@ function openShop(){
  window.location.hash='cmdCatalogSection';
  section.scrollIntoView({block:'start',behavior:'instant'});
 }
+function orderKey(game){
+ const alias={'ark-asa':'ark','ark-survival-ascended':'ark','arma-reforger':'arma','minecraft-bedrock':'bedrock','minecraft-java':'minecraft','conan-exiles':'conan','7-days-to-die':'7dtd','farming-simulator-25':'fs25','anomalia-cmd':'anomalia'};
+ const key=alias[game.key]||alias[game.id]||game.key||game.id;
+ const select=document.getElementById('ogame');
+ if(select&&[...select.options].some(o=>o.value===key))return key;
+ return [...(select?.options||[])].find(o=>o.textContent.trim().toLowerCase()===game.name.trim().toLowerCase())?.value||'';
+}
+function configureFromShop(game){
+ const key=orderKey(game),select=document.getElementById('ogame');
+ if(!key||!select)return false;
+ select.value=key;select.dispatchEvent(new Event('change',{bubbles:true}));
+ const name=document.getElementById('oname');if(name)name.value=game.name+' — Mon serveur';
+ const slots=document.getElementById('oslots');if(slots&&[...slots.options].some(o=>o.value==='4')){slots.value='4';slots.dispatchEvent(new Event('change',{bubbles:true}))}
+ if(typeof show==='function')show('commande');
+ document.documentElement.classList.remove('cmd-menu-open');
+ document.getElementById('cmdTitle')&&(document.getElementById('cmdTitle').textContent='Configurer '+game.name);
+ return true;
+}
 function modal(game){
  const overlay=document.createElement('div');overlay.className='cmd-shop-modal';overlay.setAttribute('role','presentation');
  const desc=game.id==='anomalia-cmd'?'ANOMALIA’Z PRIGIMALIA est en pré-alpha Windows. Le multijoueur, la construction et ANOMALIA Editor évoluent. La location de serveurs CMD Hosting pour ce jeu n’est pas encore disponible.':game.status==='dedicated'?'Une version serveur dédié existe pour ce titre. CMD Hosting doit encore préparer son installateur, son contrôle et sa machine avant de pouvoir le louer.':game.status==='restricted'?'Cet hébergement exige des droits, une infrastructure ou un fournisseur particulier. Cette version reste non commandable et n\'a pas de prix.':'Ce jeu est en cours de vérification technique ou contractuelle. Pas de location avant validation de son installation.';
@@ -107,6 +125,14 @@ function modal(game){
  const link=game.storeUrl?'<a href="'+escapeHTML(game.storeUrl)+'" target="_blank" rel="noopener noreferrer">'+(game.id==='anomalia-cmd'?'Projet ANOMALIA sur GitHub ↗':'Page officielle sur Steam ↗')+'</a>':'';
  overlay.innerHTML='<div class="cmd-shop-dialog" role="dialog" aria-modal="true" aria-label="'+escapeHTML(game.name)+'">'+cover+'<div class="cmd-shop-dialog-content"><h3>'+escapeHTML(game.name)+'</h3><div class="cmd-shop-tags">'+game.platforms.map(p=>escapeHTML(platformName[p]||p)).join(' · ')+'</div><p>'+escapeHTML(desc)+'</p><p><strong>Prix :</strong> non affiché · <strong>Installation CMD :</strong> non disponible pour le moment.</p><div class="cmd-shop-actions">'+link+workshopButton+'<button type="button" data-close-dialog>Fermer</button></div></div></div>';
  const dismiss=()=>{overlay.remove();document.removeEventListener('keydown',onKey)};
+ const action=document.createElement('button');action.type='button';action.className='cmd-shop-configure';
+ const canConfigure=!!orderKey(game)&&game.id!=='anomalia-cmd'&&game.status==='dedicated';
+ action.textContent=canConfigure?'Configurer mon serveur':'Disponibilité à confirmer';
+ action.disabled=!canConfigure;
+ action.style.cssText='width:100%;min-height:44px;background:#215b94;color:white;font-weight:700;opacity:'+(canConfigure?'1':'.6');
+ action.onclick=()=>{if(configureFromShop(game))dismiss()};
+ overlay.querySelector('.cmd-shop-actions').prepend(action);
+
  const onKey=e=>{if(e.key==='Escape')dismiss()};
  overlay.querySelector('[data-close-dialog]').onclick=dismiss;
  overlay.querySelector('[data-palworld-workshop]')?.addEventListener('click',()=>{
