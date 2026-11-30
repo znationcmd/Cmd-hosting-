@@ -1,0 +1,1709 @@
+{
+  "schema": "cmd-hosting/map-catalog-v1",
+  "source": "owner-supplied list; listing is not publisher verification",
+  "games": {
+    "dayz": [
+      {
+        "name": "Chernarus+",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Livonia (Enoch)",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sakhal (Frostline)",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nasdara (Badlands)",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Acadia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alteria",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Anastara",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Antoria",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arcadia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arsteinen",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Avalon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Azalea",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Banov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Banov Frost",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Barrington",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bear Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bitterroot",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus 2035",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chiemsee",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Deadfall",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Deer Isle",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Door County",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ElderWoodz",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Esseker",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Evelone 2666",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Florianopolis",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "FogFall",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Green County",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hashima Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Iztek",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Japan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lux Redux",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Malvinas 82",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Medieval DayZ",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Melkart",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Mensk Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "METRO: W.A.R. 2.0",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Metropolis",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Muerta Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Mystery Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Namalsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "New Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "New York",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "New York Winter",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "North Takistan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Novikostok",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "NukeZ Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nyheim",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nyheim 2.0",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Onforin",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Orsek",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pacific Northwest (PNW)",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pripyat",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Prison Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Prominsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Raman",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rio de Janeiro",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ROS",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rostow",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sahinkaya",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sahrani",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sangudo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Santa Barbara Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sarov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Saxonya",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scalasaig",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scilly Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scotland DayZ",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Siberia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "SkyIsland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "STALKER Chernobyl Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "STALKER: The Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Stranded",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Stuart Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Swans Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Takistan Plus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Channel",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Outpost",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Utes",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Utes 2022",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Valning",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vela",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Wild Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Yiprit",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "arma-reforger": [
+      {
+        "name": "Everon",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arland",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kolguyev (Cain)",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Al Hadra",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Al Khafji",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Al-Shabur Province",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Al-Anbar",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alder Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alderney",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alpine Fortress",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alpiner Wald",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ananuri Grey Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Andriivka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Aneityum",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Aneropia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Angel Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Anizay",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Appalahachie",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arcadia Projet",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Archipelago – Pacific Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Argelès-sur-Mer Le Racou",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Armenhof",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Atios – Islands Warfare",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Avdiivka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bad Orb",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Badger Basin",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bagheera",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Baiju Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Baker Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bakhmut City",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ballista Bay",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Baronnies Provençales",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Barzan Remake",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Battle for Donetsk Airport",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Battle of the Reichstag",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bearland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Belleau Wood",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bellavista – Norte Santander",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Benghazi Libya",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bergamo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Block Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Boone NC",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bozcaada",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Broken Arrow – Frontier",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bucha",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bystrany",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Camp Talega",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Canaima – Venezuela",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Caprivi",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chaddy-Kazzy Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Charons Garden",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chasov Yar",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Choctaw",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Choctaw Creek Park",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Clarendon NC",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Coalition Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dak Lanh Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Danang Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dead Everon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "DeadGround",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Denali",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Diego Garcia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dijon 32x32",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dimotsk Oblast",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Discovery Park",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Donetsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dubno Ukraine",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Elvran",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Esman",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Everon Xtra",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Exclusion Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Eyl Somalia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Faircroft Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fallujah",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Favela Beira Mar",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Favela Rio",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fireweed Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Flaming Gorge Reforged",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fort Benning",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "France Charmes-sur-Rhône",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "French Alpes Névache",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fulda Gap",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fur Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gairezi River Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Galicia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Georgia Grey Zone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Glenwood",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gobi Desert",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gogland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Grand Canyon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Great Cumbrae",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Grotov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Groznygrad",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gulf of Tonkin",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gulfcoast Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hamland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hari Katan Isles",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Haute-Roche",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hiltmanns Schanze",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Huokang Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ia Drang",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kadykchan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kalvoy Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Karaba",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Karpovka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kunar Province",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kurdistan Region",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Labadi",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lapeer Michigan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Le Pour Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Leros",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Magnus Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "MSTP Taconite",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Mussalo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Negomano",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nogova Reforger",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Norway Map Winter",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Novka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Novobakhmutivka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ODST 21 Map",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Old San Juan Puerto Rico",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Operation Dingo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Operation Raging Tigris",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pacific Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Paris – France",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pegasus Maps Baltysk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pokrovsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Port Ostrov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Portland Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ramadi",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Reberikstani Border",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ringkollen of Norway",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Road to Saigon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rogny-Kours Circuit",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rostov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rostov Oblast",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rottnest Isle",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ruacana",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ruha",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sangin V2",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sas Omaha Beach",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "SH-Orlivka",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "SH-Shivkaa",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Skogsmoen",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Smoltey Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Snake Island – Ukraine",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Takistan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tenhult",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Torp – Vestfold",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ulus Kert Summer",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vara Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vysoke Ukraine",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "West Zagoria",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Winchester Illinois",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Worthy Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zagorsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zimnitrita",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zlatodolje",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "ark-ase": [
+      {
+        "name": "The Island",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Center",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scorched Earth",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ragnarok",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Aberration",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Extinction",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Valguero",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Genesis: Part 1",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Genesis: Part 2",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Crystal Isles",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lost Island",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fjordur",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alagaesia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alemia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Amissa",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Antartika",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Anzah",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Appalachia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ARK: Reclamation",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ARK: Shattered",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "ARK: The Sunken World",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bhelgor",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Caballus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chasm",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dodo Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ebenus Astrum",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Epic Islands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Exogenesis",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Faith",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Glacius",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "GunSmoke",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hope",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ice Age",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Island Extension CIE",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kingdoms",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Madagascar Evolved",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Mesopotamia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nyrandil",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Olympus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Outer Realms",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pandora Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pangaia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Panterra",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Shigoislands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Skies of Nazca",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Svartalfheim",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "TaeniaStella",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tartarus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Eärrion",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Known World",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Known World – FIN",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Volcano",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Thieves Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tiamat",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Titan Map",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tunguska",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vallamor",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Veles",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zelos",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "ark-asa": [
+      {
+        "name": "The Island",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Center",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scorched Earth",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Aberration",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Extinction",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ragnarok",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Valguero",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Astraeos",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lost Colony",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Genesis: Part 1",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Genesis: Part 2",
+        "kind": "announced",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Crystal Isles",
+        "kind": "announced",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lost Island",
+        "kind": "announced",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Fjordur",
+        "kind": "announced",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dragontopia",
+        "kind": "announced",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Althemia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Amissa",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Appalachia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arkopolis",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Atlantis",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Forglar Part I",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Forglar Part II",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Insaluna",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lost City",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nyrandil",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Reverence",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Simple Flat Map",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Svartalfheim",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Svartalfheim Premium",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "TaeniaStella",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Temptress Lagoon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Temptress Lagoon: Enchanted",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Thaloria",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tharat",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Volcano",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vintal",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ]
+  }
+}
