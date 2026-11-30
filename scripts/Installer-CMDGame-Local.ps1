@@ -84,6 +84,21 @@ if($GameKey -eq 'dayz' -and $terrainArgs){
  $ids=@([regex]::Matches($terrainArgs,'@CMD_([1-9][0-9]{0,12})')|ForEach-Object {$_.Groups[1].Value}|Select-Object -Unique)
  $maintenance=@{schema='cmd-hosting/dayz-workshop-v1';serverId=$ServerId;gameRoot=$dir;steamCmdPath=$steam;steamUser=$SteamUser;modIds=@($ids);intervalMinutes=180}
  [IO.File]::WriteAllText((Join-Path $dir 'cmdhosting-workshop.json'),($maintenance|ConvertTo-Json -Depth 6),$utf8)
+ # Owner-confirmed local server creation also enables periodic mod maintenance.
+ $maintScript=Join-Path $PSScriptRoot 'Sync-CMDLocalWorlds.ps1'
+ try{
+  $taskSuffix=([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($base))).Replace('=','').Replace('+','-').Replace('/','_')
+  $taskName='CMDHostingWorkshop-'+$taskSuffix
+  if(!(Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue)){
+   $ps=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+   $action=New-ScheduledTaskAction -Execute $ps -Argument ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$maintScript+'" -InstallRoot "'+$base+'"')
+   $trigger=New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(5)) -RepetitionInterval (New-TimeSpan -Hours 3) -RepetitionDuration (New-TimeSpan -Days 3650)
+   $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
+   Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Principal $principal -Settings (New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhenAvailable) -Description 'Update managed DayZ mods while stopped, never wipe or force restart'|Out-Null
+  }
+  Write-Host 'Periodic Workshop maintenance configured (three hours; server must be stopped).'
+ }catch{Write-Warning ('Automatic maintenance not enabled: '+$_.Exception.Message)}
+
 }
 if(!$Start){return}
 if(@(Get-Process -Name $running -ErrorAction SilentlyContinue).Count){throw 'Another dedicated game became active; start deferred.'}
