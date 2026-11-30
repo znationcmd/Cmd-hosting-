@@ -8,12 +8,12 @@ test("DayZ PC maps and no ARK maps",()=>{
  assert.ok(!offer.maps.some(x=>x.level==="TheIsland_WP"));
  assert.equal(validateContentSelection({game:"dayz",platform:"pc",mapId:"the-island"}).reason,"map_not_available_for_game");
 });
-test("ARK Ascended defaults to Island and supports Astraeos only with published mod",()=>{
+test("ARK Ascended defaults to Island and lists official Astraeos DLC",()=>{
  const d=validateContentSelection({game:"ark-asa",platform:"crossplay",mods:["123456"]});
  assert.equal(d.ok,true);
  assert.equal(d.map.level,"TheIsland_WP");
  assert.equal(d.modProvider,"curseforge-asa");
- assert.equal(validateContentSelection({game:"ark-asa",mapId:"astraeos"}).reason,"map_publisher_mod_required");
+ assert.equal(validateContentSelection({game:"ark-asa",mapId:"astraeos"}).dlcOrEntitlementVerificationRequired,true);
  assert.equal(validateContentSelection({game:"ark-asa",mapId:"astraeos",mods:["123456"]}).ok,true);
 });
 test("No DayZ mods in ARK or Bohemia IDs mixed",()=>{
@@ -49,4 +49,10 @@ test("ARK ASE and ASA have completely different map identifier spaces",()=>{
 test("Unknown games are never treated as provisioned",()=>{
  assert.equal(mapsForGame("fake", "pc").status,"unsupported_game");
  assert.equal(validateContentSelection({game:"fake",mapId:"nope"}).ok,false);
+});
+
+test("DayZ terrain presets supply required mods",()=>{
+ const m=validateContentSelection({game:"dayz",mapId:"namalsk"});
+ assert.equal(m.ok,true);assert.deepEqual(m.modIds,["2289456201","2289461232"]);assert.equal(m.map.mission,"regular.namalsk");
+ assert.ok(mapsForGame("dayz").maps.some(x=>x.id==="nasdara"));
 });
