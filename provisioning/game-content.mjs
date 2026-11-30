@@ -11,7 +11,12 @@ const CATALOG=Object.freeze({
    maps:[stock("chernarusplus","Chernarus+",{mission:"dayzOffline.chernarusplus"}),
      stock("livonia","Livonia",{mission:"dayzOffline.enoch",missionRequired:true}),
      stock("sakhal","Sakhal",{mission:"dayzOffline.sakhal",missionRequired:true,dlc:"Frostline"}),
-     stock("nasdara","Nasdara — Badlands",{mission:"dayzOffline.nasdara",missionRequired:true,dlc:"Badlands",minimumServerVersion:"1.30"})],
+     stock("nasdara","Nasdara — Badlands",{mission:"dayzOffline.nasdara",missionRequired:true,dlc:"Badlands",minimumServerVersion:"1.30"}),
+     published("namalsk","Namalsk",{mission:"regular.namalsk",requiredModIds:["2289456201","2289461232"]}),
+     published("namalsk-hardcore","Namalsk Hardcore",{mission:"hardcore.namalsk",requiredModIds:["2289456201","2289461232"]}),
+     published("deerisle","Deer Isle",{mission:"empty.deerisle",requiredModIds:["1559212036","1602372402"]}),
+     published("takistan-plus","Takistan Plus",{mission:"Offline.TakistanPlus",requiredModIds:["1559212036","2545327648","2563233742"]}),
+     published("lux-redux","Lux Redux",{mission:"dayzOffline.Lux",requiredModIds:["1559212036","2545327648","3371742728"]})],
    defaultMap:"chernarusplus",modIdKind:"steam_221100"},
  "ark-asa":{aliases:["ark-survival-ascended","ark"],platforms:["pc","crossplay"],installer:"steamcmd",mods:"curseforge-asa",
    maps:[stock("the-island","The Island",{level:"TheIsland_WP"}),
@@ -69,7 +74,7 @@ export function validateContentSelection({game,platform="pc",mapId,mods=[]}={}){
  if(!Array.isArray(mods)||mods.length>100)
    return {ok:false,reason:"invalid_mod_count",autoInstalled:false};
  const unique=new Set(),clean=[];
- for(const raw of mods){
+ for(const raw of [...(map.requiredModIds||[]),...mods]){
   const str=String(raw);
   let valid=false;
   if(["steam_221100","steam_346110","curseforge_project"].includes(offered.modIdKind))
