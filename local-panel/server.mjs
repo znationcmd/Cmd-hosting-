@@ -33,8 +33,8 @@ let dayzSetup={state:'idle',startedAt:null,finishedAt:null,exitCode:null};
 const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
- dayz:{auto:true,maps:['chernarusplus','livonia']},
- 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero']},
+ dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux']},
+ 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','genesis-part-1','astraeos','lost-colony']},
  'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm']},
  '7dtd':{auto:true,maps:['navezgane','random-world']},
  palworld:{auto:true,maps:['existing-world']},
@@ -330,9 +330,13 @@ async function action(req,res,url){
   if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent.');
   const directory=path.join(installRoot,profile.id,profile.gameKey);
   try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
-  localInstallJobs.set(profile.id,{state:'installation',at:new Date().toISOString()});
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
   if(spec.auto)args.push('-MapId',mapId,'-Start');
+  if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)){
+   if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
+   args.push('-PublisherEntitlementApproved');
+  }
+  localInstallJobs.set(profile.id,{state:'installation',at:new Date().toISOString()});
   const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:'inherit'});
   child.once('error',e=>localInstallJobs.set(profile.id,{state:'erreur',error:e.code||'spawn failed'}));
   child.once('exit',async code=>{
