@@ -328,6 +328,56 @@ async function loadLifetimeCatalogue(){
   datalist.append(option);
  }
 }
+async function installRental(item,install){
+    let mapId='';
+    if(item.installer.auto){
+     const choices=item.installer.maps;
+     const selected=String(item.map||'').trim();
+     const catalogGame=lifetimeCatalogue.find(g=>g.key===item.gameKey);
+     const entry=catalogGame?.maps?.find(m=>m.name.toLowerCase()===selected.toLowerCase());
+     if(entry?.kind==='announced')throw Error('Carte annoncée : vérifier sa disponibilité officielle avant installation.');
+     const aliases={'chernarus':'chernarusplus','chernarus+':'chernarusplus','livonia (enoch)':'livonia','sakhal (frostline)':'sakhal','nasdara (badlands)':'nasdara','deer isle':'deerisle','everon':'everon-conflict','arland':'arland-gm','kolguyev (cain)':'kolguyev-gm'};
+     const desired=aliases[selected.toLowerCase()]||selected.toLowerCase().replace(/\s+/g,'-');
+     mapId=choices.includes(desired)?desired:'';
+     if(selected&&!mapId){
+      if(entry?.kind==='community'&&choices.includes('community'))mapId='community';
+      else throw Error('Carte sélectionnée : '+selected+'. Installateur ou identifiants officiels encore nécessaires. Aucun remplacement par une autre carte.');
+     }
+     if(!mapId)mapId=choices[0];
+     if(!choices.includes(mapId))throw Error('Aucune carte intégrée.');
+     if(choices.length>1){
+      mapId=prompt('Carte : '+choices.join(', '),mapId);
+      if(mapId===null)return;
+      if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
+      if(selected&&entry&&entry.kind==='community'&&mapId!==desired&&mapId!=='community')throw Error('La carte choisie ne correspond pas au profil.');
+     }
+    }
+    let modIds=[],customMapValue='',steamUser='';
+    if(item.gameKey==='dayz'){
+     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). La connexion anonyme est refusée par Steam.','');
+     if(user===null)return;steamUser=user.trim();
+     if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
+     const ids=prompt('IDs des mods Steam Workshop supplémentaires, séparés par des virgules (facultatif)','');
+     if(ids===null)return;modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
+    }
+    if(['ark-asa','arma-reforger'].includes(item.gameKey)){
+     if(mapId==='community'){
+      customMapValue=prompt(item.gameKey==='arma-reforger'?'Scenario ID du Workshop Bohemia, ex. {GUID}Missions/Nom.conf':'Nom de lancement CurseForge de la carte (ex. Map_WP)')||'';
+      if(!customMapValue)return;
+     }
+     const ids=prompt(item.gameKey==='arma-reforger'?'IDs Workshop Bohemia (GUID), séparés par des virgules':'IDs de projets CurseForge, séparés par des virgules','');
+     if(ids===null)return;
+     modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
+     if(mapId==='community'&&!modIds.length)throw Error('Ajoute les IDs de la carte et de ses dépendances.');
+    }
+    if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
+    if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
+    if(install)install.disabled=true;
+    try{
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,steamUser,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
+    notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
+    }finally{if(install)install.disabled=false;}
+}
 async function refreshLifetime(){
  const result=await api('/api/library/profiles');
  lifetimeCache=result.profiles;
@@ -398,58 +448,12 @@ async function refreshLifetime(){
   if(item.installer&&!item.directory){
    const install=element('button','primary',item.installer.auto?'Installer et démarrer':'Installer les fichiers officiels');
    install.type='button';install.disabled=!item.localInstallAllowed||item.installJob?.state==='installation';
-   install.onclick=()=>safe(async()=>{
-    let mapId='';
-    if(item.installer.auto){
-     const choices=item.installer.maps;
-     const selected=String(item.map||'').trim();
-     const catalogGame=lifetimeCatalogue.find(g=>g.key===item.gameKey);
-     const entry=catalogGame?.maps?.find(m=>m.name.toLowerCase()===selected.toLowerCase());
-     if(entry?.kind==='announced')throw Error('Carte annoncée : vérifier sa disponibilité officielle avant installation.');
-     const aliases={'chernarus+':'chernarusplus','livonia (enoch)':'livonia','sakhal (frostline)':'sakhal','nasdara (badlands)':'nasdara','deer isle':'deerisle','everon':'everon-conflict','arland':'arland-gm','kolguyev (cain)':'kolguyev-gm'};
-     const desired=aliases[selected.toLowerCase()]||selected.toLowerCase().replace(/\s+/g,'-');
-     mapId=choices.includes(desired)?desired:'';
-     if(selected&&!mapId){
-      if(entry?.kind==='community'&&choices.includes('community'))mapId='community';
-      else throw Error('Carte sélectionnée : '+selected+'. Installateur ou identifiants officiels encore nécessaires. Aucun remplacement par une autre carte.');
-     }
-     if(!mapId)mapId=choices[0];
-     if(!choices.includes(mapId))throw Error('Aucune carte intégrée.');
-     if(choices.length>1){
-      mapId=prompt('Carte : '+choices.join(', '),mapId);
-      if(mapId===null)return;
-      if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
-      if(selected&&entry&&entry.kind==='community'&&mapId!==desired&&mapId!=='community')throw Error('La carte choisie ne correspond pas au profil.');
-     }
-    }
-    let modIds=[],customMapValue='',steamUser='';
-    if(item.gameKey==='dayz'){
-     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). La connexion anonyme est refusée par Steam.','');
-     if(user===null)return;steamUser=user.trim();
-     if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
-     const ids=prompt('IDs des mods Steam Workshop supplémentaires, séparés par des virgules (facultatif)','');
-     if(ids===null)return;modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
-    }
-    if(['ark-asa','arma-reforger'].includes(item.gameKey)){
-     if(mapId==='community'){
-      customMapValue=prompt(item.gameKey==='arma-reforger'?'Scenario ID du Workshop Bohemia, ex. {GUID}Missions/Nom.conf':'Nom de lancement CurseForge de la carte (ex. Map_WP)')||'';
-      if(!customMapValue)return;
-     }
-     const ids=prompt(item.gameKey==='arma-reforger'?'IDs Workshop Bohemia (GUID), séparés par des virgules':'IDs de projets CurseForge, séparés par des virgules','');
-     if(ids===null)return;
-     modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
-     if(mapId==='community'&&!modIds.length)throw Error('Ajoute les IDs de la carte et de ses dépendances.');
-    }
-    if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
-    if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
-    install.disabled=true;
-    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,steamUser,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
-    notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
-   });
+   install.onclick=()=>safe(()=>installRental(item,install));
    actions.append(install);
   }
   if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.error?' — '+item.installJob.error:'')));
-  actions.append(profileButton,edit,link,openFiles,remove);
+  actions.append(profileButton);if(item.gameInstalledVerified)actions.append(openFiles);
+  const advanced=element('details','');advanced.append(element('summary','','Gestion avancée'),edit,link,remove);actions.append(advanced);
   card.append(title,sub,flag,state,actions);panel.append(card);
  }
 }
@@ -458,6 +462,7 @@ $('createLifetimeForm').addEventListener('submit',event=>{
  safe(async()=>{
   const gameName=$('lifetimeGameName').value.trim();
   const guess=lifetimeCatalogue.find(g=>g.name.toLowerCase()===gameName.toLowerCase());
+  if(!guess)throw Error('Choisis un jeu du catalogue.');
   const name=$('lifetimeServerName').value.trim();
   const slots=Number($('lifetimeSlots').value);
   if(!Number.isInteger(slots)||slots<4||slots>500||slots%2!==0)throw Error('Choisis un nombre pair de slots à partir de 4.');
@@ -468,7 +473,9 @@ $('createLifetimeForm').addEventListener('submit',event=>{
   });
   $('lifetimeServerName').value='';$('lifetimeMap').value='';
   await refreshLifetime();
-  notice(result.note||'Profil enregistré à vie. Le jeu doit encore être installé.');
+  const item=lifetimeCache.find(p=>p.id===result.profile.id);
+  if(item?.installer&&item.localInstallAllowed){await installRental(item,null);}
+  else notice('Serveur enregistré. Installation indisponible sur cet appareil ou pour ce jeu.');
  });
 });
 $('setupHostingWorker').onclick=()=>safe(async()=>{
@@ -541,5 +548,5 @@ $('uploadForm').addEventListener('submit',e=>{e.preventDefault();safe(async()=>{
 setInterval(()=>{if(!$('workspace').hidden && token)void refreshDayzInstall().catch(()=>{})},9000);
 
 // Show the five requested CMD profiles before the general game catalogue form.
-$('lifetimeServers').before($('cmdProfiles'));
+// Rental first; previous configuration tools are retained under advanced settings.
 setInterval(()=>{if(!$('workspace').hidden&&token)void refreshProfiles().catch(()=>{})},20000);
