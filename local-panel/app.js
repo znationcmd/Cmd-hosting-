@@ -383,6 +383,29 @@ async function refreshLifetime(){
     map:item.map,slots:item.slots,installed:false,linked:false});
    $('profileWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
   });
+  if(item.installer&&!item.directory){
+   const install=element('button','primary',item.installer.auto?'Installer et démarrer':'Installer les fichiers officiels');
+   install.type='button';install.disabled=!item.localInstallAllowed||item.installJob?.state==='installation';
+   install.onclick=()=>safe(async()=>{
+    let mapId='';
+    if(item.installer.auto){
+     const choices=item.installer.maps;
+     mapId=choices.find(m=>m===String(item.map||'').trim().toLowerCase().replace(/\s+/g,'-'))||choices[0];
+     if(!choices.includes(mapId))throw Error('Aucune carte intégrée.');
+     if(choices.length>1){
+      mapId=prompt('Carte : '+choices.join(', '),mapId);
+      if(mapId===null)return;
+      if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
+     }
+    }
+    if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
+    install.disabled=true;
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,confirmed:true,publisherTermsAccepted:true})});
+    notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
+   });
+   actions.append(install);
+  }
+  if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.error?' — '+item.installJob.error:'')));
   actions.append(profileButton,edit,link,openFiles,remove);
   card.append(title,sub,flag,state,actions);panel.append(card);
  }
