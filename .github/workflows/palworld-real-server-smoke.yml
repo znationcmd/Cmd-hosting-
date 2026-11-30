@@ -20,7 +20,9 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          $root=Join-Path $env:SystemDrive 'CMDHosting-PalSmoke'
+          $drive=Get-PSDrive -PSProvider FileSystem|Where-Object {$_.Root -match '^[A-Za-z]:\\$' -and $_.Free -ge 30GB}|Sort-Object Free -Descending|Select-Object -First 1
+          if(!$drive){throw 'No runner disk has the 30 GiB safety margin. Production disk checks were not disabled.'}
+          $root=Join-Path $drive.Root 'CMDHosting-PalSmoke'
           $id='palworld-smoke-ci'
           $dir=Join-Path (Join-Path $root $id) 'palworld'
           try {
