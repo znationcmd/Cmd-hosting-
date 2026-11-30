@@ -56,6 +56,19 @@ function Send-MachineHeartbeat([string]$agentId){
  }finally{$key=$null}
 }
 function Get-Steam([switch]$Bootstrap){
+ # The installed worker may have bootstrapped SteamCMD into its own AppData folder.
+ if(Test-Path -LiteralPath $settings -PathType Leaf){
+  try{
+   $stored=Json $settings
+   if($stored.PSObject.Properties['steamCmdPath']){
+    $p=[string]$stored.steamCmdPath
+    if([IO.Path]::GetFileName($p) -ieq 'steamcmd.exe' -and (Test-Path -LiteralPath $p -PathType Leaf)){return $p}
+   }
+  }catch{Write-Host 'Configured SteamCMD path not readable; checking known paths.'}
+ }
+ $localSteam=Join-Path $workerHome 'steamcmd\steamcmd.exe'
+ if(Test-Path -LiteralPath $localSteam -PathType Leaf){return $localSteam}
+
  if(Test-Path -LiteralPath $modsSettings){
   $obj=Json $modsSettings
   if($obj.PSObject.Properties['steamCmdExe'] -and $obj.steamCmdExe -and (Test-Path -LiteralPath ([string]$obj.steamCmdExe) -PathType Leaf)){return [string]$obj.steamCmdExe}
@@ -290,6 +303,7 @@ if($Diagnose){
  Write-Host ('Configuration valide : '+$configValid)
  Write-Host ('Association machine : '+$paired)
  Write-Host ('SteamCMD disponible : '+$steamPresent)
+ if($steamPresent){Write-Host 'SteamCMD detecte dans la configuration ou un dossier local valide.'}
  Write-Host ('Cloud accessible : '+$cloudReachable)
  $runtimeRegistryReady=$false
  $runtimeRegistryReason='Mods Agent non configure'
