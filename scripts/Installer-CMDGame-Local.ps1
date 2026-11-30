@@ -63,6 +63,10 @@ if($GameKey -eq 'dayz' -and !(Test-Path -LiteralPath (Join-Path $dir 'serverDZ.c
  $cfg=$cfg.Replace('; ',';'+[Environment]::NewLine)
  [IO.File]::WriteAllText((Join-Path $dir 'serverDZ.cfg'),$cfg,$utf8)
 }
+if($GameKey -eq 'dayz' -and (!$MapId -or $MapId -in @('chernarusplus','livonia','sakhal','nasdara'))){
+ $official=if($MapId){$MapId}else{'chernarusplus'}
+ & (Join-Path $PSScriptRoot 'Install-CMDOfficialDayZMission.ps1') -ServerRoot $dir -MapId $official -Slots $Slots
+}
 $terrainArgs=''
 if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
  if(!$SteamUser){throw 'A licensed Steam account is required for DayZ Workshop; choose it before installation.'}
