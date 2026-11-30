@@ -33,6 +33,7 @@ if exist "%~dp0scripts\Setup-CMDHostingWorker.ps1" (
  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Setup-CMDHostingWorker.ps1" -Auto
 )
 
+set "CMD_FILES_LAN_INSTALL=0"
 echo Choisir un mode :
 echo [1] PC uniquement - recommande
 echo [2] Reseau prive local Wi-Fi - pour ouvrir depuis un telephone sur le MEME reseau
@@ -43,6 +44,8 @@ if "%MODE%"=="2" (
  echo ATTENTION : connexion HTTP locale non chiffree. Ne JAMAIS rediriger le port depuis Internet.
  echo Utiliser uniquement un reseau Wi-Fi prive de confiance.
  set "CMD_FILES_LISTEN_HOST=0.0.0.0"
+ choice /C ON /N /M "Autoriser les installations de jeux depuis le Wi-Fi prive avec la cle administrateur ? [O/N] : "
+ if not errorlevel 2 set "CMD_FILES_LAN_INSTALL=1"
 ) else (
  set "CMD_FILES_LISTEN_HOST=127.0.0.1"
 )
