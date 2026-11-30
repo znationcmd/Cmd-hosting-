@@ -34,8 +34,8 @@ const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
  dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux']},
- 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','genesis-part-1','astraeos','lost-colony','community']},
- 'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm','community']},
+ 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','astraeos','lost-colony','community']},
+ 'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm','kolguyev-gm','everon-north-conflict','community']},
  '7dtd':{auto:true,maps:['navezgane','random-world']},
  palworld:{auto:true,maps:['existing-world']},
  'ark-ase':{auto:false,maps:[]},'arma-3':{auto:false,maps:[]},
