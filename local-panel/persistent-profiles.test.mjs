@@ -64,3 +64,11 @@ test('Slot selection starts at four and increases by two',()=>{
  for(const slots of [4,6,8,10,12,14,16,98,100,500])assert.equal(validateProfile({...base,slots}).slots,slots);
  for(const slots of [0,2,3,5,99,501])assert.throws(()=>validateProfile({...base,slots}),/Slots demandés/);
 });
+
+test('ANOMALIA is listed once under its current name without claiming dedicated server availability',()=>{
+ const entries=GAME_SUGGESTIONS.filter(g=>g.key==='anomalia');
+ assert.equal(entries.length,1);
+ assert.equal(entries[0].name,'ANOMALIA’Z PRIGIMALIA');
+ assert.equal(entries[0].installationVerified,false);
+ assert.equal(entries[0].crossplay,false);
+});
