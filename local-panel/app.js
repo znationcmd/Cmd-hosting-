@@ -295,7 +295,7 @@ async function refreshProfiles(){
   list.append(card);
  }
  if(!data.localBrowser){
-  list.prepend(element('p','muted','Sur téléphone : état consultable. Pour installer ou démarrer un vrai serveur, ouvre ce même panneau sur ton PC hôte : http://127.0.0.1:8788.'));
+  list.prepend(element('p','muted','Sur téléphone : la création et l’installation depuis Mes serveurs sont possibles si le PC a autorisé les installations Wi-Fi privées. Certaines opérations et la première connexion Steam restent réservées au PC.'));
  }
 }
 
