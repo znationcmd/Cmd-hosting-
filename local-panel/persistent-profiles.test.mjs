@@ -13,7 +13,7 @@ test('All game catalogue entries and custom games can be saved without expiry',a
  assert.ok(GAME_SUGGESTIONS.some(g=>g.name==='Palworld'));
  assert.ok(GAME_SUGGESTIONS.some(g=>g.name==='ARK Survival Ascended'));
  const first=await profiles.create({name:'CMD Valhalla',gameName:'ARK Survival Ascended',gameKey:'ark-asa',slots:100,map:'Astraeos'});
- const second=await profiles.create({name:'CMD Mon autre jeu',gameName:'Un jeu du catalogue différent',gameKey:'custom',slots:55});
+ const second=await profiles.create({name:'CMD Mon autre jeu',gameName:'Un jeu du catalogue différent',gameKey:'custom',slots:56});
  assert.notEqual(first.id,second.id);
  assert.equal(first.expiresAt,null);
  assert.equal(first.automaticDeletion,false);
@@ -57,4 +57,10 @@ test('Concurrent creations persist without clobber; invalid values never enter D
  await assert.rejects(()=>profiles.create({name:'bad',gameName:'Palworld',slots:10000}),/Slots demandés/);
  assert.throws(()=>validateProfile({name:'Valid',gameName:'Game',gameKey:'../../etc',slots:10}),/identifiant/i);
  assert.equal((await profiles.list()).length,24);
+});
+
+test('Slot selection starts at four and increases by two',()=>{
+ const base={name:'CMD test',gameName:'Test game',gameKey:'custom'};
+ for(const slots of [4,6,8,10,12,14,16,98,100,500])assert.equal(validateProfile({...base,slots}).slots,slots);
+ for(const slots of [0,2,3,5,99,501])assert.throws(()=>validateProfile({...base,slots}),/Slots demandés/);
 });
