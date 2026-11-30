@@ -396,6 +396,9 @@ try {
         else {foreach($property in $state.arkManagedByGame.PSObject.Properties){$arkManagedByGame[$property.Name]=@($property.Value)}}
     }
     $state=@{records=$records;arkManagedByGame=$arkManagedByGame}
+    $unmappedFile=Join-Path $homeFolder 'unmapped-servers.json'
+    $unmappedPrevious=@(LoadJson $unmappedFile @())
+    $unmappedCurrent=@()
     $changed=$false
     $steamExe=FindSteamCmd ([string]$config.steamCmdExe)
     $steamAccount=[string]$config.steamUser
@@ -404,7 +407,12 @@ try {
         $first=$members[0]
         $server=MatchServer ([string]$first.serverId) $servers ([string]$first.gameKey)
         if (!$server) {
-            Log ('Server not mapped for '+[string]$first.gameName+'. No files changed.')
+            $missingId=[string]$first.serverId
+            if(!$missingId){$missingId=[string]$first.gameId}
+            $unmappedCurrent+= $missingId
+            if($unmappedPrevious -notcontains $missingId){
+                Log ('Serveur non associe: '+[string]$first.gameName+' (id requis: '+$missingId+'). Aucun fichier modifie. Les rappels suivants sont silencieux.')
+            }
             foreach ($m in $members) {ReportResult $m 'waiting'}
             continue
         }
@@ -476,6 +484,7 @@ try {
         SaveJson $agentFile $settings
         Log 'CMD Hosting servers.json updated safely (backup kept). Restart games during maintenance.'
     }
+    SaveJson $unmappedFile @($unmappedCurrent | Select-Object -Unique)
     SaveJson $stateFile $state
 } catch {
     Log ('Synchronization error: '+$_.Exception.Message)
