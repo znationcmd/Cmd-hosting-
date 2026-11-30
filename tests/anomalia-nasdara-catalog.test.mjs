@@ -7,8 +7,8 @@ test('ANOMALIA appears in the main games catalogue, draft selector, account-libr
  const html=read('../web/public/index.html');
  const shop=read('../web/public/catalog-ui.js');
  assert.match(html,/data-key="anomalia"/);
- assert.match(html,/<option value="anomalia">ANOMALIA PRIMEVAL OUTBOUNDUN/);
- assert.match(html,/"anomalia":\{"name":"ANOMALIA PRIMEVAL OUTBOUNDUN"/);
+ assert.match(html,/<option value="anomalia">ANOMALIA’Z PRIGIMALIA/);
+ assert.match(html,/"anomalia":\{"name":"ANOMALIA’Z PRIGIMALIA"/);
  assert.match(html,/gameKey:libKey.value/);
  assert.match(html,/for\(const \[key,g\] of Object.entries\(configsByGame\)\)/);
  assert.match(shop,/anomalia-cmd/);
