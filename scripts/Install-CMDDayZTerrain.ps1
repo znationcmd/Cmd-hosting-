@@ -5,7 +5,8 @@ param(
  [Parameter(Mandatory=$true)][ValidateSet('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')][string]$MapId,
  [Parameter(Mandatory=$true)][string]$ServerRoot,
  [Parameter(Mandatory=$true)][string]$SteamCmdPath,
- [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$')][string]$SteamUser
+ [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$')][string]$SteamUser,
+ [switch]$NonInteractive
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -26,7 +27,7 @@ $target=Join-Path $missionRoot $m.mission
 if(Test-Path -LiteralPath $target){throw 'Mission already exists; refusing overwrite.'}
 $sync=Join-Path $PSScriptRoot 'Sync-CMDDayZWorkshop.ps1'
 if(!(Test-Path -LiteralPath $sync -PathType Leaf)){throw 'Workshop sync installer missing.'}
-$launchArgs=& $sync -ServerRoot $root -SteamCmdPath $SteamCmdPath -SteamUser $SteamUser -ModIdList ($m.ids -join ',') -InteractiveSteamLogin
+$launchArgs=& $sync -ServerRoot $root -SteamCmdPath $SteamCmdPath -SteamUser $SteamUser -ModIdList ($m.ids -join ',') -InteractiveSteamLogin:(!$NonInteractive)
 New-Item -ItemType Directory -Force -Path $missionRoot|Out-Null
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('cmd-mission-'+[guid]::NewGuid().ToString('N'))
 try{
