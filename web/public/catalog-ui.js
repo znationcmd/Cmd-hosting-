@@ -159,11 +159,19 @@ function render(){
  for(const game of subset){
  const btn=document.createElement('button');btn.type='button';btn.className='cmd-shop-card'+(game.status!=='dedicated'?' is-muted':'');btn.setAttribute('aria-label','Détails de '+game.name);
  const imgHTML=game.cover?'<img loading="lazy" decoding="async" src="'+escapeHTML(game.cover)+'" alt="" onerror="this.style.display=\'none\'">':'';
- btn.innerHTML='<div class="cmd-shop-cover">'+imgHTML+'<span class="cmd-shop-shine"></span><span class="cmd-shop-flag">'+escapeHTML(game.genre)+'</span></div><div class="cmd-shop-text"><span class="cmd-shop-name">'+escapeHTML(game.name)+'</span><span class="cmd-shop-tags">'+escapeHTML(game.platforms.map(p=>platformName[p]||p).join(' · '))+'</span><span class="cmd-shop-state">'+escapeHTML(labels[game.status]||'À vérifier')+'</span></div>';
+ btn.innerHTML='<div class="cmd-shop-cover">'+imgHTML+'<span class="cmd-shop-shine"></span><span class="cmd-shop-flag">'+escapeHTML(game.genre)+'</span></div><div class="cmd-shop-text"><span class="cmd-shop-name">'+escapeHTML(game.name)+'</span><span class="cmd-shop-tags">'+escapeHTML(game.platforms.map(p=>platformName[p]||p).join(' · '))+'</span><span class="cmd-shop-state">'+escapeHTML(game.id==='anomalia-cmd'?'CMD STUDIO · En développement':labels[game.status]||'À vérifier')+'</span></div>';
  btn.onclick=()=>modal(game);fragment.append(btn);
  }
  grid.append(fragment);
 }
-fetch('/api/catalog',{cache:'no-store'}).then(r=>r.json()).then(d=>{records=(d.games||[]).slice();if(!records.some(g=>String(g.name||'').toLowerCase().includes('anomalia')))records.push({id:'anomalia-cmd',name:'ANOMALIA’Z PRIGIMALIA',genre:'Survie · Zombies · Dinosaures · RP/PVP/PVE',platforms:['pc'],status:'review',cover:'/anomalia-promo-preview.jpg',storeUrl:'https://github.com/znationcmd/ANOMALIA-PRIMEVAL-OUTBOUNDUN'});records.sort((a,b)=>a.name.localeCompare(b.name,'fr'));render()}).catch(()=>{grid.innerHTML='<p class="cmd-shop-empty">Catalogue momentanément indisponible. Actualise la page.</p>'});
+// Always show the CMD Studio game as one canonical shop entry, even with an older API.
+function canonicalShopRecords(input){
+ const list=Array.isArray(input)?input:[];
+ const isAnomalia=g=>/anomalia/i.test([g?.id,g?.key,g?.name].join(' '));
+ const old=list.find(isAnomalia)||{};
+ const studio={...old,id:'anomalia-cmd',key:'anomalia',name:'ANOMALIA’Z PRIGIMALIA',genre:'Survie · Zombies · Dinosaures · RP/PVP/PVE',platforms:['pc'],status:'review',cover:old.cover||'/anomalia-promo-preview.jpg',storeUrl:'https://github.com/znationcmd/ANOMALIA-PRIMEVAL-OUTBOUNDUN'};
+ return [studio,...list.filter(g=>g&&!isAnomalia(g)).sort((a,b)=>a.name.localeCompare(b.name,'fr'))];
+}
+fetch('/api/catalog',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Catalogue indisponible');return r.json()}).then(d=>{records=canonicalShopRecords(d.games);render()}).catch(()=>{records=canonicalShopRecords([]);render();const note=document.createElement('p');note.className='cmd-shop-empty';note.textContent='Les autres jeux sont momentanément indisponibles. Actualise la page.';grid.append(note)});
 if(window.location.hash==='#cmdCatalogSection')openShop();
 })();
