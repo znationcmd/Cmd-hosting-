@@ -6,13 +6,13 @@ window.__CMD_SIMPLE_RENT_V13__=true;
 const $=id=>document.getElementById(id);
 const mk=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e};
 const buttons=[
- ['Louer un serveur','commande'],
+ ['Louer un serveur','cmdCatalogSection'],
  ['Mes serveurs','cmdRenterProfile'],
  ['Mes machines','machines'],
  ['Mon compte','compte'],
  ['Aide','aide']
 ];
-const extra=[['Catalogue des jeux','cmdCatalogSection'],['Locations et renouvellements','rentals'],['Brouillons enregistrés','configurations'],['Portefeuille','wallet'],['Administration','admin']];
+const extra=[['Locations et renouvellements','rentals'],['Brouillons enregistrés','configurations'],['Portefeuille','wallet'],['Administration','admin']];
 let pending=false;
 function openPage(id){
  const destination=$(id);
