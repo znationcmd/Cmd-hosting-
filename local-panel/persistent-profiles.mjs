@@ -45,7 +45,7 @@ export function validateProfile(input){
  if(!input||!validString(input.name,2,100))fail('Nom de serveur invalide : 2 à 100 caractères.');
  if(!validString(input.gameName,2,120))fail('Nom de jeu invalide : 2 à 120 caractères.');
  const slots=Number(input.slots);
- if(!Number.isInteger(slots)||slots<1||slots>500)fail('Slots demandés entre 1 et 500 ; limites réelles propres à chaque jeu.');
+ if(!Number.isInteger(slots)||slots<4||slots>500||slots%2!==0)fail('Slots demandés : 4, 6, 8… jusqu’à 500 ; limites réelles propres à chaque jeu.');
  const gameKey=String(input.gameKey||'custom').trim().toLowerCase();
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(gameKey))fail('Identifiant de jeu invalide.');
  if(input.map!==undefined&&(!validString(input.map,1,120)))fail('Nom de carte invalide.');
