@@ -15,6 +15,7 @@ const buttons=[
 const extra=[['Locations et renouvellements','rentals'],['Brouillons enregistrés','configurations'],['Portefeuille','wallet'],['Administration','admin']];
 let pending=false;
 function openPage(id){
+ if(['cmdIntegratedGames','jeux','cmdGameDecor','cmdGamesDecor'].includes(id))id='cmdCatalogSection';
  const destination=$(id);
  if(!destination)return;
  const original=[...document.querySelectorAll('[data-page]')].find(x=>x.dataset.page===id&&!x.closest('#cmdSimpleNavV13'));
@@ -70,6 +71,17 @@ function refresh(){
  }
  for(const node of document.querySelectorAll('header.top')){
   if(!node.contains($('cmdSimpleNavV13'))&&!node.contains(main))node.dataset.cmdSimpleLegacy='1';
+ }
+ // Retire the duplicate HD browser, retain server-specific settings and files.
+ const obsolete=new Set(['jeux et decors hd','jeux & decors hd','jeux et configurations','bibliotheque hd','jeux et decors']);
+ for(const root of document.querySelectorAll('#cmdSidebar,#cmdPrimary,#cmdOriginalNav,#nav')){
+  for(const node of root.querySelectorAll('button,a')){
+   const label=String(node.textContent||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9& ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+   if(obsolete.has(label)||node.dataset.page==='cmdIntegratedGames')node.dataset.cmdSimpleLegacy='1';
+  }
+ }
+ if(location.hash==='#cmdIntegratedGames'||location.hash==='#cmdGameDecor'||location.hash==='#cmdGamesDecor'){
+  if($('cmdCatalogSection'))openPage('cmdCatalogSection');
  }
  const order=$('commande');
  if(order&&!$('cmdRentStateV13')){
