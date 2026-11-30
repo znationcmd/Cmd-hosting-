@@ -101,7 +101,7 @@ const profiles={
  palworld:{name:'Palworld',landmark:'PalServer.exe',configs:['Pal/Saved/Config/WindowsServer/PalWorldSettings.ini','Mods/PalModSettings.ini','Mods/Workshop']},
  fs25:{name:'Farming Simulator 25',landmark:'dedicatedServer.exe',configs:['dedicatedServer.xml','mods','serverProfile/mods']},
  satisfactory:{name:'Satisfactory',landmark:'FactoryServer.exe',configs:['FactoryGame/Saved/Config/WindowsServer/Game.ini']},
- anomalia:{name:'ANOMALIA PRIMEVAL OUTBOUNDUN',landmark:'AnomaliaServer.exe',configs:[]}
+ anomalia:{name:'ANOMALIA’Z PRIGIMALIA',landmark:'AnomaliaServer.exe',configs:[]}
 };
 function bad(code,message){const err=new Error(message);err.status=code;return err}
 function validId(input){return typeof input==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{1,63}$/.test(input)}
