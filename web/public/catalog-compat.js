@@ -138,7 +138,7 @@ function rpMapOptions(x){
  const options=(config.choices||[]).filter(c=>!consoleGame||c.kind==="official");
  const custom=!!config.customAllowed&&!(consoleGame&&/^(DayZ|ARK: Survival Evolved)$/.test(title||''));
  const disabled=['none','unverified','fixed-world','development-world'].includes(config.mode);
- return{title,options,custom,disabled,consoleGame,notes:config.notes||'',requires:config.modRequirement||'',syntax:config.customSyntax||null,discovery:config.discovery||null};
+ return{title,options,custom,disabled,consoleGame,notes:config.notes||'',requires:config.modRequirement||'',syntax:config.customSyntax||null,discovery:config.discovery||null,inventory:Array.isArray(config.inventory)?config.inventory:[]};
 }
 function rpSavedKey(x){return"cmd-hosting:map-draft:v1:"+rpOwnerId+":"+x.id}
 function rpDraft(x){try{const v=JSON.parse(localStorage.getItem(rpSavedKey(x))||"null");return v&&typeof v.name==='string'?v:null}catch(e){return null}}
@@ -164,6 +164,24 @@ async function rpOpenMap(x=chosen()){
  const card=box('🗺️ Carte — À choisir');card.id='cmdrpMapEditor';card.classList.add('cmdrp-map-editor');
  const help=mk('p',m.disabled?(m.title?'Aucun réglage de carte documenté pour '+m.title+' dans le catalogue actuel.':'Le jeu de ce serveur n’est pas identifié : vérifie le jeu associé à cette location.'):"Choisis uniquement une carte compatible avec "+(m.title||'ce jeu')+".");
  card.append(help);
+ if(m.inventory.length){
+  const heading=mk('h4','Catalogue des cartes et mondes ('+m.inventory.length+')');
+  const search=mk('input');search.type='search';search.placeholder='Rechercher une carte';search.setAttribute('aria-label','Rechercher une carte');
+  const filter=mk('select');filter.setAttribute('aria-label','Filtrer les cartes');
+  const labels={official:'Officielles',community:'Communautaires',announced:'À venir',dlc:'DLC','creator-dlc':'Creator DLC','publisher-modhub':'ModHub',pregen:'Prégénérées',generated:'Générées',dimension:'Dimensions','world-type':'Types de monde',legacy:'Anciennes cartes',custom:'Personnalisées','development-first':'En développement'};
+  filter.append(new Option('Toutes les catégories',''));
+  for(const kind of new Set(m.inventory.map(x=>x.kind)))filter.append(new Option(labels[kind]||kind,kind));
+  const results=mk('div');results.style.maxHeight='280px';results.style.overflowY='auto';
+  const renderInventory=()=>{
+   results.replaceChildren();
+   const q=search.value.normalize('NFC').toLowerCase().trim();
+   const matches=m.inventory.filter(x=>(!filter.value||x.kind===filter.value)&&x.name.normalize('NFC').toLowerCase().includes(q));
+   for(const x of matches)results.append(mk('p',[x.name,labels[x.kind]||x.kind,x.edition,x.areaKm2!=null?x.areaKm2.toLocaleString('fr-FR')+' km²':null,x.availabilityVerified?'Disponibilité vérifiée':'À vérifier'].filter(Boolean).join(' · ')));
+   if(!matches.length)results.append(mk('p','Aucun résultat.'));
+  };
+  search.addEventListener('input',renderInventory);filter.addEventListener('change',renderInventory);renderInventory();
+  card.append(heading,search,filter,results);
+ }
  if(m.discovery?.source&&/^https:\/\//.test(m.discovery.source)){
   const source=mk('a','Rechercher les cartes communautaires chez l’éditeur ↗');source.href=m.discovery.source;source.target='_blank';source.rel='noopener noreferrer';card.append(source);
  }
