@@ -52,6 +52,34 @@ jobs:
             Write-Host "Syntax OK: $file"
           }
           ./tests/windows-game-content.ps1
+      - name: Test worker node recovery in Windows PowerShell 5.1
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $tokens=$null; $errors=$null
+          $ast=[System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/CMDHostingRentalWorkerV2.ps1'),[ref]$tokens,[ref]$errors)
+          if($errors.Count){throw 'Worker parse failed'}
+          $fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Sync-AuthorizedNode'},$true)
+          if(!$fn){throw 'Node sync function missing'}
+          . ([scriptblock]::Create($fn.Extent.Text))
+          function Api($route,$body){return [pscustomobject]@{workerAuthorized=$true;nodeId='PC-test-01'}}
+          function Json($path){Get-Content -LiteralPath $path -Raw | ConvertFrom-Json}
+          function Write-Log($line){Write-Host $line}
+          $dir=Join-Path $env:RUNNER_TEMP ('cmd-node-test-'+[guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $settings=Join-Path $dir 'settings.json'
+          try {
+            [IO.File]::WriteAllText($settings,'{"nodeId":"old","steamUser":"test-user"}')
+            $cfg=Json $settings
+            if(!(Sync-AuthorizedNode $cfg)){throw 'Sync failed'}
+            $saved=Json $settings
+            if($saved.nodeId -ne 'PC-test-01' -or $saved.steamUser -ne 'test-user'){throw 'Settings lost'}
+            $backups=@(Get-ChildItem -LiteralPath $dir -Filter '*.bak')
+            if($backups.Count -lt 1 -or (Json $backups[0].FullName).nodeId -ne 'old'){throw 'Backup missing'}
+            if(!(Sync-AuthorizedNode $saved)){throw 'Repeat sync failed'}
+            Write-Host 'PASS: Windows 5.1 node replacement, backup, repeat sync.'
+          } finally {Remove-Item -LiteralPath $dir -Recurse -Force}
   publish:
     if: github.event_name != 'pull_request'
     needs: [test]
