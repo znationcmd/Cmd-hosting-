@@ -99,7 +99,7 @@ test('DayZ player slots are selectable and update real configuration safely',asy
  assert.equal((await post(2)).status,400);
  assert.equal((await post(5)).status,400);
  assert.equal((await post(101)).status,400);
- assert.equal((await post(25,false)).status,409);
+ assert.equal((await post(26,false)).status,409);
  for(const slots of [4,6,8,10,12,14,16,38,100,60]){
   const r=await post(slots);assert.equal(r.status,200);assert.equal(r.data.slots,slots);assert.equal(r.data.restartRequired,true);
   const cfg=await readFile(join(dayz,'serverDZ.cfg'),'utf8');
