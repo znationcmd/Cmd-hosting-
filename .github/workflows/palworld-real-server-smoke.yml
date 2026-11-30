@@ -1,0 +1,55 @@
+name: CMD Hosting - Real Palworld server smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/palworld-real-server-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cmd-hosting-real-palworld-smoke
+  cancel-in-progress: false
+jobs:
+  real-palworld:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Palworld via CMD Hosting and test actual process and UDP listener
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:SystemDrive 'CMDHosting-PalSmoke'
+          $id='palworld-smoke-ci'
+          $dir=Join-Path (Join-Path $root $id) 'palworld'
+          try {
+            & ./scripts/Installer-CMDGame-Local.ps1 -GameKey palworld -ServerId $id -InstallRoot $root -Slots 4 -Platform pc -MapId existing-world -AcceptPublisherTerms -Start
+            $receipt=Get-Content (Join-Path $dir 'cmdhosting-steam-validation.json') -Raw|ConvertFrom-Json
+            $runtime=Get-Content (Join-Path $dir 'cmdhosting-runtime-start.json') -Raw|ConvertFrom-Json
+            if($receipt.appId -ne '2394010' -or !$receipt.steamValidated -or !$runtime.processAliveAfter8Seconds){throw 'Real install/start evidence absent'}
+            $cfg=Get-Content (Join-Path $dir 'Pal\Saved\Config\WindowsServer\PalWorldSettings.ini') -Raw
+            if($cfg -notmatch '\bServerPlayerMaxNum=4\b'){throw 'Actual config does not contain 4 slots'}
+            Write-Host ('REAL_INSTALL app='+$receipt.appId+' build='+$receipt.buildId+' files='+$receipt.fileCount+' bytes='+$receipt.totalBytes)
+            Write-Host ('REAL_START pid='+$runtime.processId+' configuredSlots=4')
+            $verified=$false
+            for($i=0;$i -lt 60;$i++){
+              $bound=@(Get-NetUDPEndpoint -LocalPort 8211 -ErrorAction SilentlyContinue)
+              foreach($ep in $bound){
+                $proc=Get-Process -Id $ep.OwningProcess -ErrorAction SilentlyContinue
+                if($proc -and $proc.Path -and $proc.Path.StartsWith($dir+'\',[StringComparison]::OrdinalIgnoreCase)){
+                  Write-Host ('REAL_UDP_LISTENER port=8211 pid='+$ep.OwningProcess+' executable='+$proc.ProcessName)
+                  $verified=$true
+                  break
+                }
+              }
+              if($verified){break}
+              Start-Sleep -Seconds 3
+            }
+            if(!$verified){throw 'Real dedicated server UDP listener not found'}
+            Write-Host 'PASS: official files, running game executable, configured capacity and owned UDP listener verified; public connectivity and player login not tested.'
+          }finally{
+            Get-Process -Name 'PalServer','PalServer-Win64-Shipping','PalServer-Win64-Test' -ErrorAction SilentlyContinue|Where-Object {$_.Path -and $_.Path.StartsWith($dir+'\',[StringComparison]::OrdinalIgnoreCase)}|Stop-Process -Force -ErrorAction SilentlyContinue
+            $logs=Join-Path $dir 'Pal\Saved\Logs'
+            if(Test-Path $logs){Get-ChildItem $logs -Filter '*.log' -File|Sort-Object LastWriteTime -Descending|Select-Object -First 1|ForEach-Object {Get-Content $_.FullName -Tail 30}}
+          }
