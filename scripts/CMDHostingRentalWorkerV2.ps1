@@ -60,7 +60,7 @@ function Get-Steam(){
   $obj=Json $modsSettings
   if($obj.PSObject.Properties['steamCmdExe'] -and $obj.steamCmdExe -and (Test-Path -LiteralPath ([string]$obj.steamCmdExe) -PathType Leaf)){return [string]$obj.steamCmdExe}
  }
- foreach($p in @('C:\SteamCMD\steamcmd.exe','C:\steamcmd\steamcmd.exe','C:\CMD-Servers\steamcmd\steamcmd.exe')){
+ foreach($p in @('C:\SteamCMD\steamcmd.exe','C:\steamcmd\steamcmd.exe','C:\CMD-Servers\steamcmd\steamcmd.exe','C:\CMD-Servers\tools\steamcmd\steamcmd.exe')){
   if(Test-Path -LiteralPath $p -PathType Leaf){return $p}
  }
  throw 'SteamCMD official installation not located. Existing agents were not altered.'
@@ -317,149 +317,7 @@ if($AuthorizeBeta){
  $code=$env:CMD_HOSTING_BETA_GRANT
  Remove-Item Env:CMD_HOSTING_BETA_GRANT -ErrorAction SilentlyContinue
  if(!$code){$code=Read-Host 'Code unique CMD Hosting beta'}
- if($code -notmatch '^[A-Za-z0-9_-]{32,128}
- if(!$PSCommandPath -or !(Test-Path -LiteralPath $worker -PathType Leaf) -or !(Test-Path -LiteralPath $settings -PathType Leaf)){throw 'Existing worker not found; use Install first.'}
- if([IO.Path]::GetFullPath($PSCommandPath) -ieq [IO.Path]::GetFullPath($worker)){throw 'Run Update from a separately downloaded worker file.'}
- $updateLock=$null
- try{
-  $updateLock=[IO.File]::Open((Join-Path $workerHome 'worker.lock'),'OpenOrCreate','ReadWrite','None')
-  $parseErrors=$null;$parseTokens=$null
-  [void][System.Management.Automation.Language.Parser]::ParseFile($PSCommandPath,[ref]$parseTokens,[ref]$parseErrors)
-  if($parseErrors -and $parseErrors.Count){throw 'Replacement worker has syntax errors.'}
-  $backup=$worker+'.before-update-'+(Get-Date -Format 'yyyyMMddHHmmssfff')+'.bak'
-  Copy-Item -LiteralPath $worker -Destination $backup -ErrorAction Stop
-  $temp=$worker+'.update.tmp'
-  Copy-Item -LiteralPath $PSCommandPath -Destination $temp -Force -ErrorAction Stop
-  Move-Item -LiteralPath $temp -Destination $worker -Force -ErrorAction Stop
-  Write-Log 'Worker updated; existing settings, pairing, scheduled task and game files preserved.'
- }finally{if($updateLock){$updateLock.Dispose()}}
- exit 0
-}
-if($Install){
- if(Get-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue){
-  $configured=$false
-  if((Test-Path -LiteralPath $worker -PathType Leaf) -and (Test-Path -LiteralPath $settings -PathType Leaf)){
-   try{
-    $existing=Json $settings
-    $configured=($existing.ownerPublisherTermsApproved -eq $true) -and
-     ([string]$existing.agentId -match '^host-[a-f0-9-]{36}$') -and
-     ([IO.Path]::GetFileName([string]$existing.steamCmdPath) -ieq 'steamcmd.exe') -and
-     (Test-Path -LiteralPath ([string]$existing.steamCmdPath) -PathType Leaf) -and
-     ((Test-Path -LiteralPath $secretFile -PathType Leaf) -or (Test-Path -LiteralPath $portableToken -PathType Leaf))
-   }catch{$configured=$false}
-  }
-  if(!$configured){throw 'Worker planifie mais configuration incomplete : lancer -Diagnose. Aucun fichier existant ne sera ecrase.'}
-  Write-Log 'Worker existant et configure : tache Windows conservee. Utiliser -Update pour appliquer une nouvelle version.'
-  exit 0
- }
- $steam=Get-Steam
- $root=Valid-Root 'C:\CMD-Servers'
- One-Time-Pair
- $id=New-AgentId
- $node=Existing-Node
- if(Get-Variable -Name pairedBetaNode -Scope Script -ErrorAction SilentlyContinue){$node=$script:pairedBetaNode}
- if(!$node){$node=$id}
- $local=@{agentId=$id;nodeId=$node;installRoot=$root;steamCmdPath=$steam;
-  ownerPublisherTermsApproved=$false;contentVersion='2.0'}
- Write-Host 'Autoriser seulement les futures locations PC verifiees et sous reserve des conditions editeurs ?'
- $ok=Read-Host 'Entrer O pour accepter'
- if($ok -notin @('O','o','Oui','oui')){throw 'Publisher license terms not approved.'}
- $local.ownerPublisherTermsApproved=$true
- [IO.File]::WriteAllText($settings,(ConvertTo-Json $local)+[Environment]::NewLine,([Text.UTF8Encoding]::new($false)))
- if($PSCommandPath -ne $worker){Copy-Item -LiteralPath $PSCommandPath -Destination $worker -ErrorAction Stop}
- $exe=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
- $a=New-ScheduledTaskAction -Execute $exe -Argument ('-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$worker+'" -Once')
- $atLogon=New-ScheduledTaskTrigger -AtLogOn -User ([Security.Principal.WindowsIdentity]::GetCurrent().Name)
- $every10=New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(2)) -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Days 3650)
- $principal=New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
- $options=New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 7)
- Register-ScheduledTask -TaskName $task -Action $a -Trigger @($atLogon,$every10) -Principal $principal -Settings $options -Description 'Isolated verified paid PC rentals only'|Out-Null
- Write-Log ('Worker installed. Owner must authorize agent '+$id+' for rental node '+$node+' in cloud.')
- exit 0
-}
-if(!$Once){throw 'Use -Install, -Diagnose, -Update, or -Once.'}
-$lock=$null;$job=$null;$conf=$null
-try{$lock=[IO.File]::Open((Join-Path $workerHome 'worker.lock'),'OpenOrCreate','ReadWrite','None')}
-catch{Write-Log 'Worker already running; no duplicate started.';exit 0}
-try{
- $conf=Json $settings
- if($conf.ownerPublisherTermsApproved -ne $true){throw 'Publisher terms not approved.'}
- $root=Valid-Root ([string]$conf.installRoot)
- $steam=[string]$conf.steamCmdPath
- if([IO.Path]::GetFileName($steam) -ine 'steamcmd.exe' -or !(Test-Path -LiteralPath $steam -PathType Leaf)){throw 'SteamCMD missing.'}
- $ramGB=[math]::Round([double](Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
- $diskGB=[math]::Round([double](Get-PSDrive -Name $root.Substring(0,1)).Free/1GB,1)
- Sync-ManagedDayZ $root $steam
- $heart=Api '/v1/agents/heartbeat' @{
-   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.2';serverCount=0}
- if(!$heart.heartbeatAccepted){throw 'CMD Hosting cloud did not acknowledge this authorized machine.'}
- $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
- if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
- if(!$reply.PSObject.Properties['job'] -or !$reply.job){Write-Log 'No authorized paid rental work available.';exit 0}
- $job=$reply.job
- $names=@{dayz='DayZ';'ark-asa'='ARK Ascended';'ark-survival-ascended'='ARK Ascended';'arma-reforger'='Arma Reforger';'7dtd'='7 Days to Die'}
- $key=[string]$job.gameKey
- if(!$names.ContainsKey($key)){throw 'Game not allowed on Windows rental worker.'}
- if($job.platform -notin @('pc','crossplay') -or [string]$job.action -ne 'install_steamcmd_in_isolated_rental_directory'){throw 'Invalid job platform or command.'}
- $serverId=[string]$job.serverId
- if($serverId -notmatch '^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$'){throw 'Invalid server identifier.'}
- $slots=[int]$job.slots
- if($slots -lt 1 -or $slots -gt 200){throw 'Invalid rental slot count.'}
- if($ramGB -lt [double]$job.minimumRamGB){throw 'Not enough RAM for this game. Future dedicated server required.'}
- if($diskGB -lt [double]$job.minimumFreeGB){throw 'Not enough disk space for this game.'}
- $slug=@{dayz='dayz';'ark-asa'='ark-asa';'ark-survival-ascended'='ark-asa';'arma-reforger'='arma-reforger';'7dtd'='7dtd'}[$key]
- $folder=Join-Path (Join-Path $root $serverId) $slug
- if((Test-Path -LiteralPath $folder) -and @(Get-ChildItem -LiteralPath $folder -Force).Count){throw 'Files already present; refusing to overwrite a rental.'}
- $installScript=Download-Official 'Install-CMDGameServer.ps1' ($cloud+'/downloads/game-installer.ps1') 'AcceptPublisherTerms'
- & $installScript -Game $names[$key] -ServerId $serverId -InstallRoot $root -SteamCmdPath $steam -Install -AcceptPublisherTerms
- if($LASTEXITCODE -and $LASTEXITCODE -ne 0){throw 'Official installer returned an error.'}
- $exe=Join-Path $folder ([string]$job.expectedExecutable).Replace('/','\')
- if(!(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Binary verification failed.'}
- $validation=Json (Join-Path $folder 'cmdhosting-steam-validation.json')
- if($validation.schema -cne 'cmd-hosting/steam-validation-v1' -or $validation.steamValidated -ne $true -or [string]$validation.appId -cne [string]$job.steamAppId -or [int]$validation.manifestStateFlags -ne 4){throw 'Complete Steam file validation receipt missing or wrong game.'}
- $manifest=Join-Path (Join-Path $folder 'steamapps') ('appmanifest_'+[string]$validation.appId+'.acf')
- if((Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant() -cne [string]$validation.manifestSha256){throw 'Steam manifest changed after validation.'}
- $canon=if($key -eq 'ark-survival-ascended'){'ark-asa'}else{$key}
- Json-New (Join-Path $folder '.cmdhosting-initial-install.json') @{
-  serverId=$serverId;gameKey=$canon;binaryVerified=$true;contentPrepared=$false;jobId=[string]$job.jobId}
- $contentScript=Download-Official 'Configure-CMDGameContent.ps1' ($cloud+'/downloads/game-content.ps1') 'cmdhosting-content-pending'
- $mapId=[string]$job.mapId
- if(!$mapId){throw 'Cloud returned no validated game map.'}
- $ids=@($job.modIds|Where-Object {$_})
- $approved=($job.publisherEntitlementApproved -eq $true)
- & $contentScript -GameKey $canon -ServerId $serverId -ServerRoot $folder -MapId $mapId -ModIds $ids -Slots $slots -Apply -PublisherEntitlementApproved:$approved
- $initial=Json (Join-Path $folder '.cmdhosting-initial-install.json')
- if($initial.contentPrepared -ne $true){throw 'Map content was not prepared.'}
- $args=''
- if($canon -eq 'dayz' -and $ids.Count){$args=Install-DayZMods $folder $ids $steam $exe}
- if($canon -eq 'ark-asa'){
-  $data=Json (Join-Path $folder 'cmdhosting-launch.json')
-  $args=@($data.arguments) -join ' '
- }
- $registeredArgs=$args
- if($canon -eq 'dayz'){$registeredArgs='-config=serverDZ.cfg -profiles=profiles -dologs -adminlog -netlog '+$args}
- $registered=Register-NewRental $folder $canon $serverId $registeredArgs
- Write-Log ('New server registry status: '+$registered)
- if($registered -ne 'new-rental-added-with-backup' -and $registered -ne 'existing-rental-entry-preserved'){
-  throw ('Server binaries installed but Dashboard runtime registration failed: '+$registered+'. Check Mods Agent configuration before marking this rental ready.')
- }
- $startup=Start-NewRental $folder $canon $serverId $args
- Write-Log ('New rental startup status: '+$startup)
- $runtime=$null
- if($startup -eq 'process-started-network-unverified'){$runtime=Json (Join-Path $folder 'cmdhosting-runtime-start.json')}
- $payload=@{nodeId=[string]$conf.nodeId;jobId=[string]$job.jobId;resultCode='content_prepared';fileVerification=$validation}
- if($runtime){$payload.runtimeVerification=$runtime}
- $report=Api '/v1/provisioning/agent/report' $payload
- if(!$report.ok){throw 'Cloud did not confirm game/map content preparation.'}
- Write-Log ('Binaries and initial map prepared for '+$canon+'. Server startup and external connectivity not yet verified.')
-}catch{
- Write-Log ('Rental requires attention: '+$_.Exception.Message)
- if($job -and $job.jobId -and $conf){
-  try{[void](Api '/v1/provisioning/agent/report' @{nodeId=[string]$conf.nodeId;jobId=[string]$job.jobId;resultCode='needs_attention'})}catch{}
- }
- exit 1
-}finally{if($lock){$lock.Dispose()}}
-){throw 'Invalid authorization code.'}
+ if($code -notmatch '^[A-Za-z0-9_-]{32,128}$'){throw 'Invalid authorization code.'}
  try{$response=Api '/v1/provisioning/worker/beta-redeem' @{nodeId=[string]$cfg.nodeId;code=$code}}
  finally{$code=$null}
  if(!$response.ok -or !$response.workerAuthorized){throw 'Beta worker authorization refused.'}
@@ -506,6 +364,7 @@ if($Install){
  One-Time-Pair
  $id=New-AgentId
  $node=Existing-Node
+ if(Get-Variable -Name pairedBetaNode -Scope Script -ErrorAction SilentlyContinue){$node=$script:pairedBetaNode}
  if(!$node){$node=$id}
  $local=@{agentId=$id;nodeId=$node;installRoot=$root;steamCmdPath=$steam;
   ownerPublisherTermsApproved=$false;contentVersion='2.0'}
