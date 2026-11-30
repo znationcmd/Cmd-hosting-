@@ -72,7 +72,8 @@ try{
  $old=[xml](Get-Content (Join-Path $d 'serverconfig.xml') -Raw)
  $new=[xml](Get-Content (Join-Path $d 'cmdhosting-serverconfig.xml') -Raw)
  Assert ($old.ServerSettings.property.value -eq 'Navezgane') 'Original 7DTD config preserved'
- Assert ($new.ServerSettings.property.value -eq 'RWG') 'Copied 7DTD world updated'
+ Assert (($new.ServerSettings.property|Where-Object {$_.name -eq 'GameWorld'}).value -eq 'RWG') 'Copied 7DTD world updated'
+ Assert (($new.ServerSettings.property|Where-Object {$_.name -eq 'ServerMaxPlayerCount'}).value -eq '10') '7DTD slot count applied'
  # Reforger JSON with exact official scenario GUID.
  $r=New-FakeRental 'armaunit001' 'arma-reforger' 'ArmaReforgerServer.exe'
  '{"game":{"scenarioId":"old","mods":[]}}'|Set-Content (Join-Path $r 'config.json') -Encoding UTF8
@@ -80,7 +81,15 @@ try{
  $ref=Get-Content (Join-Path $r 'config.json') -Raw|ConvertFrom-Json
  Assert ($ref.game.scenarioId -eq '{ECC61978EDCC2B5A}Missions/23_Campaign.conf') 'Reforger scenario'
  Assert (@($ref.game.mods).Count -eq 1) 'Reforger publisher mod queued'
- Write-Host 'Windows fake rental integration: DayZ, ARK ASA, 7DTD, Reforger and map isolation PASS.'
+ Assert ($ref.game.maxPlayers -eq 10) 'Reforger slot count applied'
+ # Palworld official template layout is represented by a minimal isolated fixture.
+ $pal=New-FakeRental 'palunit001' 'palworld' 'PalServer.exe'
+ [IO.File]::WriteAllText((Join-Path $pal 'DefaultPalWorldSettings.ini'),"[/Script/Pal.PalGameWorldSettings]`nOptionSettings=(ServerPlayerMaxNum=32,CrossplayPlatforms=(Steam,Xbox,PS5,Mac))")
+ & $script -GameKey 'palworld' -ServerId 'palunit001' -ServerRoot $pal -MapId 'existing-world' -Slots 12 -Platform crossplay -Apply|Out-Null
+ $palCfg=Get-Content (Join-Path $pal 'Pal\Saved\Config\WindowsServer\PalWorldSettings.ini') -Raw
+ Assert ($palCfg -match 'ServerPlayerMaxNum=12') 'Palworld slots applied'
+ Assert ($palCfg -match 'CrossplayPlatforms=\(Steam,Xbox,PS5,Mac\)') 'Palworld crossplay platforms applied'
+ Write-Host 'Windows isolated configuration tests: DayZ, ARK ASA, 7DTD, Reforger and Palworld PASS.'
 }finally{
  if(Test-Path -LiteralPath $root){Remove-Item -LiteralPath $root -Recurse -Force}
 }
