@@ -7,7 +7,8 @@ param(
  [Parameter(Mandatory=$true)][string]$ServerRoot,
  [string]$MapId='', [string[]]$ModIds=@(), [int]$Slots=10,
  [switch]$Apply,[switch]$PublisherEntitlementApproved,
- [ValidateSet('pc','crossplay')][string]$Platform='pc'
+ [ValidateSet('pc','crossplay')][string]$Platform='pc',
+ [string]$CustomMapValue=''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -43,8 +44,15 @@ $maps=@{
 }
 $defaults=@{dayz='chernarusplus';'ark-asa'='the-island';'arma-reforger'='everon-conflict';'7dtd'='navezgane';palworld='existing-world'}
 if(!$MapId){$MapId=$defaults[$GameKey]}
-if(!$maps[$GameKey].ContainsKey($MapId)){throw 'Wrong map for selected game.'}
-$mapValue=[string]$maps[$GameKey][$MapId]
+if($MapId -eq 'community'){
+ if(!$ModIds.Count){throw 'Community map requires its publisher mod IDs.'}
+ if($GameKey -eq 'arma-reforger' -and $CustomMapValue -match '^\{[0-9A-Fa-f]{16}\}Missions/[A-Za-z0-9_./ -]+\.conf$' -and $CustomMapValue -notmatch '\.\.'){$mapValue=$CustomMapValue}
+ elseif($GameKey -eq 'ark-asa' -and $CustomMapValue -match '^[A-Za-z0-9_]{2,100}$'){$mapValue=$CustomMapValue}
+ else{throw 'Invalid publisher scenario or map launch name.'}
+}else{
+ if(!$maps[$GameKey].ContainsKey($MapId)){throw 'Wrong map for selected game.'}
+ $mapValue=[string]$maps[$GameKey][$MapId]
+}
 if(@('sakhal','nasdara','lost-colony','astraeos') -contains $MapId -and !$PublisherEntitlementApproved){throw 'Publisher map entitlement not confirmed.'}
 $mods=@($ModIds|Where-Object {$null -ne $_}|Select-Object -Unique)
 if($mods.Count -gt 100){throw 'Too many mods.'}
