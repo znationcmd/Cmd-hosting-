@@ -358,6 +358,7 @@ async function action(req,res,url){
   if(spec.auto)args.push('-MapId',mapId,'-Start');
   const steamUser=String(data.steamUser||'').trim();
   if(steamUser&&!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw bad(400,'Nom de compte Steam invalide.');
+  if(profile.gameKey==='dayz'&&(!steamUser||steamUser.toLowerCase()==='anonymous'))throw bad(400,'Steam refuse DayZ en mode anonyme : compte Steam disposant du jeu requis.');
   if(steamUser)args.push('-SteamUser',steamUser);
   const modIds=Array.isArray(data.modIds)?[...new Set(data.modIds)]:[];
   const validMod=profile.gameKey==='arma-reforger'?/^[0-9a-f]{16}$/i:['ark-asa','dayz'].includes(profile.gameKey)?/^[1-9]\d{0,12}$/:null;
@@ -473,6 +474,8 @@ async function action(req,res,url){
   const request=await jsonBody(req,2048);
   if(request?.confirmed!==true||request?.publisherTermsAccepted!==true)
    throw bad(400,'Confirme l’installation des fichiers officiels et les conditions des éditeurs.');
+  const steamUser=String(request.steamUser||'').trim();
+  if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw bad(400,'Compte Steam disposant de DayZ requis.');
   const slots=request.slots??4;
   if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw bad(400,'Slots DayZ : 4, 6, 8… jusqu’à 100.');
   const status=await dayzSetupStatus();
@@ -481,7 +484,7 @@ async function action(req,res,url){
   if(status.filesPresent)throw bad(409,'DayZ existe déjà dans CMD-Servers. Clique Actualiser pour voir ton serveur.');
   dayzSetup={state:'starting',startedAt:new Date().toISOString(),finishedAt:null,exitCode:null};
   try{
-   const child=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',DAYZ_SCRIPT,'-InstallRoot',installRoot,'-Slots',String(slots),'-NoStartPrompt','-StartAfterInstall'],{
+   const child=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',DAYZ_SCRIPT,'-InstallRoot',installRoot,'-Slots',String(slots),'-SteamUser',steamUser,'-NoStartPrompt','-StartAfterInstall'],{
     cwd:path.dirname(DAYZ_SCRIPT),windowsHide:false,stdio:'inherit',detached:false
    });
    child.once('error',error=>{
