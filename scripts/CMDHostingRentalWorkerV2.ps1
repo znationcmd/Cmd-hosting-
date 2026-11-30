@@ -108,7 +108,9 @@ function One-Time-Pair(){
  if((Test-Path -LiteralPath $portableToken -PathType Leaf) -and (Test-Path -LiteralPath $portableId -PathType Leaf)){return}
  $id=New-AgentId
  Write-Host 'Code temporaire CMD Hosting (fourni une seule fois par le proprietaire).'
- $code=Read-Host 'Code association'
+ $code=$env:CMD_HOSTING_BETA_GRANT
+ Remove-Item Env:CMD_HOSTING_BETA_GRANT -ErrorAction SilentlyContinue
+ if(!$code){$code=Read-Host 'Code association'}
  if($code -notmatch '^[a-zA-Z0-9_-]{32,128}$'){throw 'Code association invalide.'}
  $response=Invoke-RestMethod -Uri ($cloud+'/v1/agents/enroll/claim') -Method Post -ContentType 'application/json' -Body (@{agentId=$id;code=$code}|ConvertTo-Json -Compress) -TimeoutSec 40
  $code=$null
@@ -311,7 +313,9 @@ if($Diagnose){
 if($AuthorizeBeta){
  $cfg=Json $settings
  if($cfg.ownerPublisherTermsApproved -ne $true){throw 'Publisher terms not approved.'}
- $code=Read-Host 'Code unique CMD Hosting beta'
+ $code=$env:CMD_HOSTING_BETA_GRANT
+ Remove-Item Env:CMD_HOSTING_BETA_GRANT -ErrorAction SilentlyContinue
+ if(!$code){$code=Read-Host 'Code unique CMD Hosting beta'}
  if($code -notmatch '^[A-Za-z0-9_-]{32,128}
  if(!$PSCommandPath -or !(Test-Path -LiteralPath $worker -PathType Leaf) -or !(Test-Path -LiteralPath $settings -PathType Leaf)){throw 'Existing worker not found; use Install first.'}
  if([IO.Path]::GetFullPath($PSCommandPath) -ieq [IO.Path]::GetFullPath($worker)){throw 'Run Update from a separately downloaded worker file.'}
