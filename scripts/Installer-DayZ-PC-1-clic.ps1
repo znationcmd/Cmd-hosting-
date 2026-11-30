@@ -10,7 +10,8 @@ param(
  [string]$InstallRoot='',
  [switch]$NoStartPrompt,
  [switch]$StartAfterInstall,
- [ValidateRange(4,100)][ValidateScript({$_ % 2 -eq 0})][int]$Slots=4
+ [ValidateRange(4,100)][ValidateScript({$_ % 2 -eq 0})][int]$Slots=4,
+ [ValidatePattern('^$|^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$')][string]$SteamUser=''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -68,20 +69,12 @@ try{
  }
  if(!(Test-Path -LiteralPath $serverExe -PathType Leaf)){
   Say 'Installation du vrai serveur DayZ PC avec SteamCMD (appid 223350)...'
-  Say 'Si Steam demande un compte proprietaire, utilise SteamCMD localement sans transmettre tes identifiants.'
-  # Windows PowerShell 5.1 : SteamCMD writes diagnostics on stderr even on success.
-  # Do not promote a harmless native stderr line into a stopping exception.
-  $previousPreference=$ErrorActionPreference
-  try {
-   $ErrorActionPreference='Continue'
-   $output=@(& $steamExe '+@ShutdownOnFailedCommand' '1' '+@NoPromptForPassword' '1' '+force_install_dir' $dir '+login' 'anonymous' '+app_update' '223350' 'validate' '+quit' 2>&1)
-   $code=$LASTEXITCODE
-  }finally{$ErrorActionPreference=$previousPreference}
-  $outText=($output|ForEach-Object{[string]$_}) -join [Environment]::NewLine
-  $outText|Write-Host
-  if($code -ne 0 -or $outText -notmatch "Success! App '223350' fully installed\."){
-   throw 'SteamCMD n a pas valide le telechargement DayZ. Les fichiers partiels sont conserves pour diagnostic.'
-  }
+  if(!$SteamUser){$SteamUser=Read-Host 'Compte Steam disposant de DayZ (nom du compte uniquement)'}
+  if($SteamUser -eq 'anonymous' -or $SteamUser -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$'){throw 'Un compte Steam disposant de DayZ est necessaire. Aucun mot de passe ne doit etre saisi dans CMD Hosting.'}
+  Say 'Authentifie-toi uniquement dans la fenetre officielle SteamCMD (mot de passe et Steam Guard si demandes).'
+  $cli=@('+@ShutdownOnFailedCommand','1','+@sSteamCmdForcePlatformType','windows','+force_install_dir',('"' + $dir + '"'),'+login',$SteamUser,'+app_info_update','1','+app_update','223350','validate','+quit')
+  $process=Start-Process -FilePath $steamExe -ArgumentList $cli -WorkingDirectory $steamDir -Wait -PassThru
+  if($process.ExitCode -ne 0){throw 'SteamCMD a refuse le telechargement. Verifie les droits DayZ et la connexion Steam. Les fichiers partiels sont conserves.'}
  }else{Say 'DayZ existe deja : aucun re-telechargement et aucun ecrasement des fichiers.'}
  if(!(Test-Path -LiteralPath $serverExe -PathType Leaf) -or (Get-Item $serverExe).Length -le 0){
   throw 'Le vrai DayZServer_x64.exe est absent ou vide : serveur non installe.'
