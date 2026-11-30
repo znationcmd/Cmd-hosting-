@@ -65,8 +65,11 @@ function refresh(){
  if(adv&&admin&&!admin.classList.contains('hide')&&!admin.hidden&&$('admin')&&!adv.querySelector('[data-cmd-simple-route="admin"]'))adv.append(entry('Administration','admin'));
  if(adv&&admin&&(admin.hidden||admin.classList.contains('hide')))adv.querySelector('[data-cmd-simple-route="admin"]')?.remove();
  // Original controls stay intact for their event handlers; no removal of user data.
- for(const id of ['cmdSidebar','cmdPrimary','cmdOriginalNav','nav','cmdMenu','cmdNav']){
+ for(const id of ['cmdSidebar','cmdPrimary','cmdOriginalNav','nav','cmdMenu','cmdNav','cmdTopbar','cmdHeader','menu']){
   const node=$(id);if(node&&!node.contains($('cmdSimpleNavV13'))&&!node.contains(main))node.dataset.cmdSimpleLegacy='1';
+ }
+ for(const node of document.querySelectorAll('header.top')){
+  if(!node.contains($('cmdSimpleNavV13'))&&!node.contains(main))node.dataset.cmdSimpleLegacy='1';
  }
  const order=$('commande');
  if(order&&!$('cmdRentStateV13')){
