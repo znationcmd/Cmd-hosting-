@@ -345,9 +345,13 @@ async function action(req,res,url){
   try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
   if(spec.auto)args.push('-MapId',mapId,'-Start');
+  const steamUser=String(data.steamUser||'').trim();
+  if(steamUser&&!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw bad(400,'Nom de compte Steam invalide.');
+  if(steamUser)args.push('-SteamUser',steamUser);
   const modIds=Array.isArray(data.modIds)?[...new Set(data.modIds)]:[];
-  const validMod=profile.gameKey==='arma-reforger'?/^[0-9a-f]{16}$/i:profile.gameKey==='ark-asa'?/^[1-9]\d{0,12}$/:null;
+  const validMod=profile.gameKey==='arma-reforger'?/^[0-9a-f]{16}$/i:['ark-asa','dayz'].includes(profile.gameKey)?/^[1-9]\d{0,12}$/:null;
   if(modIds.length>100||modIds.some(id=>typeof id!=='string'||!validMod||!validMod.test(id)))throw bad(400,'Identifiants de mods non valides pour ce jeu.');
+  if(profile.gameKey==='dayz'&&(modIds.length||['namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux'].includes(mapId))&&!steamUser)throw bad(400,'Compte Steam DayZ requis pour Workshop.');
   if(modIds.length)args.push('-ModIdList',modIds.join(','));
   if(mapId==='community'){
    const v=String(data.customMapValue||'');
