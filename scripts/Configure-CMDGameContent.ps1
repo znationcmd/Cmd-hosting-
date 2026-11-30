@@ -6,14 +6,17 @@ param(
  [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$')][string]$ServerId,
  [Parameter(Mandatory=$true)][string]$ServerRoot,
  [string]$MapId='', [string[]]$ModIds=@(), [int]$Slots=10,
- [switch]$Apply,[switch]$PublisherEntitlementApproved
+ [switch]$Apply,[switch]$PublisherEntitlementApproved,
+ [ValidateSet('pc','crossplay')][string]$Platform='pc'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=[IO.Path]::GetFullPath($ServerRoot).TrimEnd('\')
 if($root -notmatch '^[A-Za-z]:\\' -or $root -match '^[A-Za-z]:\\$' -or !(Test-Path -LiteralPath $root -PathType Container)){throw 'Invalid isolated server directory.'}
 if($root -match '(?i)^[a-z]:\\(Windows|Users|Program Files( \(x86\))?|ProgramData)(\\|$)'){throw 'Protected system path.'}
-if($Slots -lt 1 -or $Slots -gt 200){throw 'Invalid slot count.'}
+if($Slots -lt 4 -or $Slots -gt 200 -or ($Slots % 2 -ne 0)){throw 'Invalid slot count.'}
+if($GameKey -eq '7dtd' -and $Platform -eq 'crossplay' -and $Slots -gt 8){throw '7DTD crossplay supports at most 8 players.'}
+if($GameKey -eq 'dayz' -and $Platform -ne 'pc'){throw 'DayZ PC is not a console server.'}
 $slug=@{dayz='dayz';'ark-asa'='ark-asa';'arma-reforger'='arma-reforger';'7dtd'='7dtd';palworld='palworld'}[$GameKey]
 if((Split-Path -Leaf $root) -ine $slug -or (Split-Path -Leaf (Split-Path -Parent $root)) -ine $ServerId){throw 'Directory is not owned by this rental.'}
 $marker=Join-Path $root '.cmdhosting-initial-install.json'
@@ -96,10 +99,17 @@ if($GameKey -eq 'dayz'){
  [IO.File]::WriteAllText($cfg,$updated,$utf8)
 }elseif($GameKey -eq 'arma-reforger'){
  $cfg=Join-Path $root 'config.json'
- if(!(Test-Path -LiteralPath $cfg -PathType Leaf)){throw 'Arma Reforger config.json missing.'}
- $doc=Get-Content -LiteralPath $cfg -Raw -Encoding UTF8|ConvertFrom-Json
- if(!$doc.PSObject.Properties['game']){throw 'Missing game object.'}
- Backup $cfg
+ if(Test-Path -LiteralPath $cfg -PathType Leaf){
+  $doc=Get-Content -LiteralPath $cfg -Raw -Encoding UTF8|ConvertFrom-Json
+  if(!$doc.PSObject.Properties['game']){throw 'Missing game object.'}
+  Backup $cfg
+ }else{
+  $doc=[pscustomobject]@{bindAddress='0.0.0.0';bindPort=2001;publicPort=2001;game=[pscustomobject]@{name=('CMD Hosting - '+$ServerId);password='';visible=$true;gameProperties=[pscustomobject]@{serverMaxViewDistance=1600;serverMinGrassDistance=50;networkViewDistance=1000;battlEye=$true};mods=@()}}
+ }
+ $doc.game|Add-Member -Force -NotePropertyName maxPlayers -NotePropertyValue $Slots
+ $supported=if($Platform -eq 'crossplay'){@('PLATFORM_PC','PLATFORM_XBL','PLATFORM_PSN')}else{@('PLATFORM_PC')}
+ $doc.game|Add-Member -Force -NotePropertyName supportedPlatforms -NotePropertyValue @($supported)
+ $doc.game|Add-Member -Force -NotePropertyName crossPlatform -NotePropertyValue ($Platform -eq 'crossplay')
  $doc.game|Add-Member -Force -NotePropertyName scenarioId -NotePropertyValue $mapValue
  $existing=@()
  if($doc.game.PSObject.Properties['mods']){$existing=@($doc.game.mods|Where-Object {$_})}
@@ -116,17 +126,40 @@ if($GameKey -eq 'dayz'){
  $props=@($doc.ServerSettings.property|Where-Object {$_.name -eq 'GameWorld'})
  if($props.Count -ne 1){throw 'GameWorld property missing or ambiguous.'}
  $props[0].SetAttribute('value',$mapValue)
+ $changes=@{ServerMaxPlayerCount=[string]$Slots;ServerAllowCrossplay=$(if($Platform -eq 'crossplay'){'true'}else{'false'});EACEnabled='true';IgnoreEOSSanctions='false'}
+ foreach($name in $changes.Keys){
+  $matches=@($doc.ServerSettings.property|Where-Object {$_.name -eq $name})
+  if($matches.Count -gt 1){throw ('Duplicate setting '+$name)}
+  if($matches.Count -eq 1){$entry=$matches[0]}else{$entry=$doc.CreateElement('property');$entry.SetAttribute('name',$name);[void]$doc.ServerSettings.AppendChild($entry)}
+  $entry.SetAttribute('value',$changes[$name])
+ }
  $doc.Save($out)
 }elseif($GameKey -eq 'ark-asa'){
- $argsList=@($mapValue,('-WinLiveMaxPlayers='+$Slots),'-log')
+ $argsList=@(($mapValue+'?listen?SessionName=CMD-'+$ServerId+'?Port=7777?QueryPort=27015'),('-WinLiveMaxPlayers='+$Slots),'-log')
+ if($Platform -eq 'pc'){$argsList+='-ServerPlatform=PC'}
  if($mods.Count){$argsList+=('-mods='+($mods -join ','))}
  Save-NewJson 'cmdhosting-launch.json' ([ordered]@{
   executable='ShooterGame\Binaries\Win64\ArkAscendedServer.exe';gameKey=$GameKey;map=$mapValue;
   arguments=@($argsList);modProvider='curseforge-asa';publisherDownloadPending=$mods.Count -gt 0;
   startupVerified=$false;portsAssigned=$false})
 }elseif($GameKey -eq 'palworld'){
+ $default=Join-Path $root 'DefaultPalWorldSettings.ini'
+ if(!(Test-Path -LiteralPath $default -PathType Leaf)){throw 'Official Palworld settings template missing.'}
+ $configDir=Join-Path $root 'Pal\Saved\Config\WindowsServer'
+ $cfg=Join-Path $configDir 'PalWorldSettings.ini'
+ if(Test-Path -LiteralPath $cfg){throw 'Existing Palworld configuration must not be overwritten.'}
+ $body=Get-Content -LiteralPath $default -Raw -Encoding UTF8
+ $rx='(?i)\bServerPlayerMaxNum=\d+'
+ if([regex]::Matches($body,$rx).Count -ne 1){throw 'Palworld player setting missing or ambiguous.'}
+ $body=[regex]::Replace($body,$rx,('ServerPlayerMaxNum='+$Slots))
+ $platformRx='(?i)\bCrossplayPlatforms=\([^)]*\)'
+ if([regex]::Matches($body,$platformRx).Count -ne 1){throw 'Palworld crossplay setting missing or ambiguous.'}
+ $platformValue=if($Platform -eq 'crossplay'){'CrossplayPlatforms=(Steam,Xbox,PS5,Mac)'}else{'CrossplayPlatforms=(Steam)'}
+ $body=[regex]::Replace($body,$platformRx,$platformValue)
+ New-Item -ItemType Directory -Force -Path $configDir|Out-Null
+ [IO.File]::WriteAllText($cfg,$body,$utf8)
  Save-NewJson 'cmdhosting-launch.json' ([ordered]@{
-  executable='PalServer.exe';world='existing-save';startupVerified=$false;portsAssigned=$false})
+  executable='PalServer.exe';gameKey=$GameKey;world='new-or-existing-world';arguments=@('-port=8211',('-players='+$Slots));startupVerified=$false;portsAssigned=$false})
 }
 Save-NewJson 'cmdhosting-content-pending.json' ([ordered]@{schema='cmd-hosting/content-activation-v1';
  gameKey=$GameKey;serverId=$ServerId;mapId=$MapId;modIds=@($mods);
