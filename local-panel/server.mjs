@@ -391,7 +391,7 @@ async function action(req,res,url){
   if(status.filesPresent)throw bad(409,'DayZ existe déjà dans CMD-Servers. Clique Actualiser pour voir ton serveur.');
   dayzSetup={state:'starting',startedAt:new Date().toISOString(),finishedAt:null,exitCode:null};
   try{
-   const child=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',DAYZ_SCRIPT,'-NoStartPrompt'],{
+   const child=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',DAYZ_SCRIPT,'-InstallRoot',installRoot,'-NoStartPrompt','-StartAfterInstall'],{
     cwd:path.dirname(DAYZ_SCRIPT),windowsHide:false,stdio:'inherit',detached:false
    });
    child.once('error',error=>{
@@ -402,7 +402,7 @@ async function action(req,res,url){
    });
    // No remote shell, arbitrary command, path, executable or game ID supplied by callers.
    dayzSetup.state='running';
-   return reply(res,202,{ok:true,state:'running',message:'La fenêtre de confirmation DayZ doit apparaître sur ce PC. Les fichiers officiels ne seront installés qu’après validation.'});
+   return reply(res,202,{ok:true,state:'running',message:'Confirme sur le PC hôte : installation officielle, 100 slots pour un nouveau serveur, puis démarrage réel. La connexion publique reste à vérifier.'});
   }catch(e){
    dayzSetup={...dayzSetup,state:'error',finishedAt:new Date().toISOString()};
    throw bad(500,'Impossible de lancer le programme DayZ local.');
