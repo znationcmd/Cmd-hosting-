@@ -385,8 +385,8 @@ async function action(req,res,url){
   const request=await jsonBody(req,2048);
   if(request?.confirmed!==true||request?.publisherTermsAccepted!==true)
    throw bad(400,'Confirme l’installation des fichiers officiels et les conditions des éditeurs.');
-  const slots=request.slots??100;
-  if(!Number.isInteger(slots)||slots<1||slots>100)throw bad(400,'Slots DayZ : entier entre 1 et 100.');
+  const slots=request.slots??4;
+  if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw bad(400,'Slots DayZ : 4, 6, 8… jusqu’à 100.');
   const status=await dayzSetupStatus();
   if(!status.installerAvailable)throw bad(503,'Installateur DayZ absent du paquet Windows. Extrais le ZIP complet.');
   if(dayzSetup.state==='starting'||dayzSetup.state==='running')throw bad(409,'Une installation DayZ est déjà en cours sur ce PC.');
@@ -576,10 +576,10 @@ async function action(req,res,url){
   const found=[...original.matchAll(rx)];
   if(found.length>1||(!found.length&&/\bmaxPlayers\s*=/i.test(original)))throw bad(409,'Configuration maxPlayers ambiguë.');
   const current=found.length?Number(/\d+/.exec(found[0][0])[0]):null;
-  if(method==='GET')return reply(res,200,{slots:current,min:1,max:100,restartRequired:true});
+  if(method==='GET')return reply(res,200,{slots:current,min:4,max:100,step:2,restartRequired:true});
   if(!locallyRequested(req))throw bad(403,'Modification autorisée depuis le PC hôte.');
   const data=await jsonBody(req,2048);
-  if(!Number.isInteger(data.slots)||data.slots<1||data.slots>100)throw bad(400,'Slots : entier entre 1 et 100.');
+  if(!Number.isInteger(data.slots)||data.slots<4||data.slots>100||data.slots%2!==0)throw bad(400,'Slots : 4, 6, 8… jusqu’à 100.');
   if(data.confirmStopped!==true||gameProcessesRunning())throw bad(409,'Arrête les serveurs dédiés avant le changement.');
   const updated=found.length?original.replace(rx,(_,a,b)=>a+data.slots+b):'maxPlayers = '+data.slots+';\n'+original;
   await atomicSave(instance,'serverDZ.cfg',updated);
