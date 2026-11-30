@@ -466,6 +466,11 @@ $('createLifetimeForm').addEventListener('submit',event=>{
   notice(result.note||'Profil enregistré à vie. Le jeu doit encore être installé.');
  });
 });
+$('setupHostingWorker').onclick=()=>safe(async()=>{
+ if(!confirm('Ouvrir l’installateur sécurisé sur ce PC Windows ?'))return;
+ const result=await api('/api/worker/setup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({confirmed:true})});
+ $('workerSetupStatus').textContent=result.note;
+});
 $('refreshLifetime').onclick=()=>safe(refreshLifetime);
 $('exportLifetime').onclick=()=>safe(async()=>{
  const snapshot=await api('/api/library/profiles/export');
