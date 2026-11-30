@@ -198,35 +198,22 @@ function Start-NewRental([string]$root,[string]$game,[string]$serverId,[string]$
  Json-New (Join-Path $dir 'cmdhosting-runtime-start.json') $status
  return 'process-started-network-unverified'
 }
+function Get-WorkshopUser(){
+ if(Test-Path -LiteralPath $settings){
+  $cfg=Json $settings
+  if($cfg.PSObject.Properties['steamUser'] -and $cfg.steamUser){return [string]$cfg.steamUser}
+ }
+ if(Test-Path -LiteralPath $modsSettings){
+  $cfg=Json $modsSettings
+  if($cfg.PSObject.Properties['steamUser'] -and $cfg.steamUser){return [string]$cfg.steamUser}
+ }
+ throw 'Licensed Steam Workshop account not configured.'
+}
 function Install-DayZMods([string]$gameRoot,[string[]]$ids,[string]$steamExe,[string]$serverExe){
  if(!$ids.Count){return ''}
- if(Get-Process -Name 'DayZServer_x64' -ErrorAction SilentlyContinue){throw 'DayZ running; Workshop updates deferred for player protection.'}
- if(!(Test-Path -LiteralPath $modsSettings)){throw 'DayZ Workshop requires paired Mods Agent.'}
- $cfg=Json $modsSettings
- $steamUser=[string]$cfg.steamUser
- if(!$steamUser){throw 'DayZ Steam workshop account missing.'}
- $loaded=@()
- foreach($id in $ids){
-  if($id -notmatch '^[1-9][0-9]{0,12}$'){throw 'Bad DayZ Workshop mod ID.'}
-  & $steamExe '+force_install_dir' $gameRoot '+login' $steamUser '+workshop_download_item' '221100' $id 'validate' '+quit' | Out-Null
-  if($LASTEXITCODE -ne 0){throw 'Steam Workshop download failed; account licensing may be required.'}
-  $steamDir=Split-Path -Parent $steamExe
-  $src=''
-  foreach($place in @((Join-Path $gameRoot ('steamapps\workshop\content\221100\'+$id)),(Join-Path $steamDir ('steamapps\workshop\content\221100\'+$id)))){
-   if(Test-Path -LiteralPath $place -PathType Container){$src=$place;break}
-  }
-  if(!$src){throw 'Verified Workshop downloaded content directory missing.'}
-  $link=Join-Path $gameRoot ('@CMD_'+$id)
-  if(!(Test-Path -LiteralPath $link)){New-Item -ItemType Junction -Path $link -Target $src -ErrorAction Stop|Out-Null}
-  $keyDir=Join-Path $gameRoot 'keys'
-  if(!(Test-Path -LiteralPath $keyDir)){New-Item -ItemType Directory -Path $keyDir|Out-Null}
-  Get-ChildItem -LiteralPath $src -Filter '*.bikey' -Recurse -File | ForEach-Object {
-   $target=Join-Path $keyDir $_.Name
-   if(!(Test-Path -LiteralPath $target)){Copy-Item -LiteralPath $_.FullName -Destination $target -ErrorAction Stop}
-  }
-  $loaded+=('@CMD_'+$id)
- }
- return (' -mod="'+($loaded -join ';')+'"')
+ $steamUser=Get-WorkshopUser
+ $sync=Download-Official 'Sync-CMDDayZWorkshop.ps1' ($cloud+'/downloads/dayz-workshop.ps1') 'Managed mod junction expected.'
+ return & $sync -ServerRoot $gameRoot -SteamCmdPath $steamExe -SteamUser $steamUser -ModIdList ($ids -join ',')
 }
 
 # Periodic DayZ Workshop updates for new, isolated rentals only.
@@ -420,10 +407,10 @@ try{
  if([IO.Path]::GetFileName($steam) -ine 'steamcmd.exe' -or !(Test-Path -LiteralPath $steam -PathType Leaf)){throw 'SteamCMD missing.'}
  $ramGB=[math]::Round([double](Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
  $diskGB=[math]::Round([double](Get-PSDrive -Name $root.Substring(0,1)).Free/1GB,1)
- Sync-ManagedDayZ $root $steam
  $heart=Api '/v1/agents/heartbeat' @{
-   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.3';serverCount=0}
+   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.4';serverCount=0}
  if(!$heart.heartbeatAccepted){throw 'CMD Hosting cloud did not acknowledge this authorized machine.'}
+ Sync-ManagedDayZ $root $steam
  if(@(Get-Process -Name @('DayZServer_x64','ArkAscendedServer','ShooterGameServer','ArmaReforgerServer','arma3server_x64','7DaysToDieServer','PalServer','PalServer-Win64-Shipping','FactoryServer') -ErrorAction SilentlyContinue).Count){Write-Log 'A dedicated game is active; next install deferred to protect players and ports.';exit 0}
  $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
  if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
@@ -460,12 +447,16 @@ try{
  $mapId=[string]$job.mapId
  if(!$mapId){throw 'Cloud returned no validated game map.'}
  $ids=@($job.modIds|Where-Object {$_})
+ if($canon -eq 'dayz'){
+  $terrainIds=@{namalsk=@('2289456201','2289461232');'namalsk-hardcore'=@('2289456201','2289461232');deerisle=@('1559212036','1602372402');'takistan-plus'=@('1559212036','2545327648','2563233742');'lux-redux'=@('1559212036','2545327648','3371742728')}
+  if($terrainIds.ContainsKey($mapId)){$ids=@(@($terrainIds[$mapId])+@($ids)|Select-Object -Unique)}
+ }
  $terrainArgs=''
  if($canon -eq 'dayz' -and $mapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
-  $modsConf=Json $modsSettings
-  if(!$modsConf.PSObject.Properties['steamUser'] -or !$modsConf.steamUser){throw 'Licensed Steam Workshop account not configured.'}
+  $steamUser=Get-WorkshopUser
+  $null=Download-Official 'Sync-CMDDayZWorkshop.ps1' ($cloud+'/downloads/dayz-workshop.ps1') 'Managed mod junction expected.'
   $terrain=Download-Official 'Install-CMDDayZTerrain.ps1' ($cloud+'/downloads/dayz-terrain.ps1') 'Workshop terrain'
-  $terrainArgs=& $terrain -MapId $mapId -ServerRoot $folder -SteamCmdPath $steam -SteamUser ([string]$modsConf.steamUser)
+  $terrainArgs=& $terrain -MapId $mapId -ServerRoot $folder -SteamCmdPath $steam -SteamUser $steamUser -NonInteractive
  }
  $approved=($job.publisherEntitlementApproved -eq $true)
  & $contentScript -GameKey $canon -ServerId $serverId -ServerRoot $folder -MapId $mapId -ModIds $ids -Slots $slots -Platform ([string]$job.platform) -Apply -PublisherEntitlementApproved:$approved
