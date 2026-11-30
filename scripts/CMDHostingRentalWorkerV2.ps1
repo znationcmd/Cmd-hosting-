@@ -168,7 +168,8 @@ function Start-NewRental([string]$root,[string]$game,[string]$serverId,[string]$
   $arguments='-config=serverDZ.cfg -profiles=profiles -dologs -adminlog -netlog '+$arguments
  }elseif($game -eq 'ark-asa'){
   $launch=Json (Join-Path $dir 'cmdhosting-launch.json')
-  if($launch.gameKey -cne 'ark-asa' -or $launch.publisherDownloadPending -eq $true){throw 'ARK map/mod content pending publisher download; startup deferred.'}
+  if($launch.gameKey -cne 'ark-asa'){throw 'Invalid ARK launch configuration.'}
+  # ARK itself downloads the approved CurseForge IDs on startup. A running process is NOT proof mods finished.
   $arguments=@($launch.arguments) -join ' '
  }
  if($game -eq 'arma-reforger'){$arguments='-config config.json -profile profiles -maxFPS 60'}
@@ -437,12 +438,24 @@ try{
  $mapId=[string]$job.mapId
  if(!$mapId){throw 'Cloud returned no validated game map.'}
  $ids=@($job.modIds|Where-Object {$_})
+ $terrainArgs=''
+ if($canon -eq 'dayz' -and $mapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
+  $modsConf=Json $modsSettings
+  if(!$modsConf.PSObject.Properties['steamUser'] -or !$modsConf.steamUser){throw 'Licensed Steam Workshop account not configured.'}
+  $terrain=Download-Official 'Install-CMDDayZTerrain.ps1' ($cloud+'/downloads/dayz-terrain.ps1') 'Workshop terrain'
+  $terrainArgs=& $terrain -MapId $mapId -ServerRoot $folder -SteamCmdPath $steam -SteamUser ([string]$modsConf.steamUser)
+ }
  $approved=($job.publisherEntitlementApproved -eq $true)
  & $contentScript -GameKey $canon -ServerId $serverId -ServerRoot $folder -MapId $mapId -ModIds $ids -Slots $slots -Platform ([string]$job.platform) -Apply -PublisherEntitlementApproved:$approved
  $initial=Json (Join-Path $folder '.cmdhosting-initial-install.json')
  if($initial.contentPrepared -ne $true){throw 'Map content was not prepared.'}
  $args=''
- if($canon -eq 'dayz' -and $ids.Count){$args=Install-DayZMods $folder $ids $steam $exe}
+ if($canon -eq 'dayz'){
+  $extra=@($ids|Where-Object {$terrainArgs -notmatch ('@CMD_'+[regex]::Escape([string]$_)+'(?:;|"$)')})
+  $additional=if($extra.Count){Install-DayZMods $folder $extra $steam $exe}else{''}
+  $parts=@(@($terrainArgs,$additional)|Where-Object {$_}|ForEach-Object {$_.Trim() -replace '^[-]mod="','' -replace '"$',''})
+  if($parts.Count){$args='-mod="'+($parts -join ';')+'"'}
+ }
  if($canon -eq 'ark-asa'){
   $data=Json (Join-Path $folder 'cmdhosting-launch.json')
   $args=@($data.arguments) -join ' '
