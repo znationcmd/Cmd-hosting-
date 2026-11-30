@@ -315,16 +315,32 @@ if($Diagnose){
  if(!$ready){Write-Host 'ACTION : terminer l installation du worker puis executer -Once.';exit 2}
  exit 0
 }
+# Restore the node from the authenticated cloud assignment, never from untrusted input.
+function Sync-AuthorizedNode($cfg){
+ $state=Api '/v1/provisioning/worker/status' @{}
+ if($state.workerAuthorized -ne $true){return $false}
+ $bound=[string]$state.nodeId
+ if($bound -notmatch '^[A-Za-z0-9][A-Za-z0-9._:-]{2,110}$'){throw 'Invalid authorized node returned by cloud.'}
+ if([string]$cfg.nodeId -cne $bound){
+  $cfg.nodeId=$bound
+  $backup=$settings+'.before-node-sync-'+[guid]::NewGuid().ToString('N')+'.bak'
+  Copy-Item -LiteralPath $settings -Destination $backup -ErrorAction Stop
+  $temp=$settings+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
+  try{
+   [IO.File]::WriteAllText($temp,($cfg|ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
+   [IO.File]::Replace($temp,$settings,$null)
+  }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
+  Write-Log 'Local node synchronized with authenticated cloud permission. Settings backed up.'
+ }
+ return $true
+}
 if($AuthorizeBeta){
  $cfg=Json $settings
  if($cfg.ownerPublisherTermsApproved -ne $true){throw 'Publisher terms not approved.'}
- try{
-  $state=Api '/v1/provisioning/worker/status' @{}
-  if($state.workerAuthorized -eq $true -and [string]$state.nodeId -eq [string]$cfg.nodeId){
-   Write-Log 'Free beta authorization already active for this machine. No new code required.'
-   exit 0
-  }
- }catch{Write-Host 'Verification of existing authorization unavailable; code may be required.'}
+ if(Sync-AuthorizedNode $cfg){
+  Write-Log 'Free beta authorization already active for this machine. No new code required.'
+  exit 0
+ }
 
  $code=$env:CMD_HOSTING_BETA_GRANT
  Remove-Item Env:CMD_HOSTING_BETA_GRANT -ErrorAction SilentlyContinue
@@ -410,6 +426,7 @@ catch{Write-Log 'Worker already running; no duplicate started.';exit 0}
 try{
  $conf=Json $settings
  if($conf.ownerPublisherTermsApproved -ne $true){throw 'Publisher terms not approved.'}
+ if(!(Sync-AuthorizedNode $conf)){throw 'Machine is not authorized by CMD Hosting cloud.'}
  $root=Valid-Root ([string]$conf.installRoot)
  $steam=[string]$conf.steamCmdPath
  if([IO.Path]::GetFileName($steam) -ine 'steamcmd.exe' -or !(Test-Path -LiteralPath $steam -PathType Leaf)){throw 'SteamCMD missing.'}
