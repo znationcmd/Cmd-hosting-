@@ -299,6 +299,13 @@ let lifetimeCatalogue=[];
 let lifetimeCache=[];
 function updateCatalogueSlots(){
  const game=lifetimeCatalogue.find(g=>g.name.toLowerCase()===$('lifetimeGameName').value.trim().toLowerCase());
+ const mapList=$('lifetimeMaps');mapList.replaceChildren();
+ for(const map of game?.maps||[]){
+  const option=document.createElement('option');
+  option.value=map.name;
+  option.label=map.kind==='announced'?'Annoncée / à vérifier':map.kind==='community'?'Communautaire · compatibilité à vérifier':'Officielle · disponibilité à vérifier';
+  mapList.append(option);
+ }
  const field=$('lifetimeSlots');
  const limit=game?.compatibility?.maxSlots??(game?.key==='dayz'?100:500);
  field.max=String(limit);
@@ -390,12 +397,24 @@ async function refreshLifetime(){
     let mapId='';
     if(item.installer.auto){
      const choices=item.installer.maps;
-     mapId=choices.find(m=>m===String(item.map||'').trim().toLowerCase().replace(/\s+/g,'-'))||choices[0];
+     const selected=String(item.map||'').trim();
+     const catalogGame=lifetimeCatalogue.find(g=>g.key===item.gameKey);
+     const entry=catalogGame?.maps?.find(m=>m.name.toLowerCase()===selected.toLowerCase());
+     if(entry?.kind==='announced')throw Error('Carte annoncée : vérifier sa disponibilité officielle avant installation.');
+     const aliases={'chernarus+':'chernarusplus','livonia (enoch)':'livonia','sakhal (frostline)':'sakhal','nasdara (badlands)':'nasdara','deer isle':'deerisle','everon':'everon-conflict','arland':'arland-gm','kolguyev (cain)':'kolguyev-gm'};
+     const desired=aliases[selected.toLowerCase()]||selected.toLowerCase().replace(/\s+/g,'-');
+     mapId=choices.includes(desired)?desired:'';
+     if(selected&&!mapId){
+      if(entry?.kind==='community'&&choices.includes('community'))mapId='community';
+      else throw Error('Carte sélectionnée : '+selected+'. Installateur ou identifiants officiels encore nécessaires. Aucun remplacement par une autre carte.');
+     }
+     if(!mapId)mapId=choices[0];
      if(!choices.includes(mapId))throw Error('Aucune carte intégrée.');
      if(choices.length>1){
       mapId=prompt('Carte : '+choices.join(', '),mapId);
       if(mapId===null)return;
       if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
+      if(selected&&entry&&entry.kind==='community'&&mapId!==desired&&mapId!=='community')throw Error('La carte choisie ne correspond pas au profil.');
      }
     }
     let modIds=[],customMapValue='';
