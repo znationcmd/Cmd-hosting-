@@ -1,0 +1,84 @@
+name: CMD Hosting - Real DayZ server smoke test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dayz-real-server-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cmd-hosting-real-dayz-smoke
+  cancel-in-progress: false
+jobs:
+  real-dayz:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official DayZ dedicated server and start it (not a mock)
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:SystemDrive 'CMDHosting-RealSmoke'
+          $serverId='dayz-smoke-ci'
+          $dir=Join-Path (Join-Path $root $serverId) 'dayz'
+          try {
+            & ./scripts/Installer-CMDGame-Local.ps1 -GameKey dayz -ServerId $serverId -InstallRoot $root -Slots 4 -Platform pc -MapId chernarusplus -AcceptPublisherTerms -Start
+            $receipt=Get-Content (Join-Path $dir 'cmdhosting-steam-validation.json') -Raw|ConvertFrom-Json
+            $runtime=Get-Content (Join-Path $dir 'cmdhosting-runtime-start.json') -Raw|ConvertFrom-Json
+            if($receipt.appId -ne '223350' -or !$receipt.steamValidated -or !$runtime.processAliveAfter8Seconds){throw 'Real installation/startup evidence absent'}
+            $cfg=Get-Content (Join-Path $dir 'serverDZ.cfg') -Raw
+            if($cfg -notmatch '(?im)^\s*maxPlayers\s*=\s*4\s*;'){throw 'Actual server config does not contain 4 slots'}
+            $pidValue=[int]$runtime.processId
+            $proc=Get-Process -Id $pidValue -ErrorAction Stop
+            if($proc.Path -ne (Join-Path $dir 'DayZServer_x64.exe')){throw 'Wrong executable'}
+            Write-Host ('REAL_INSTALL app='+$receipt.appId+' build='+$receipt.buildId+' files='+$receipt.fileCount+' bytes='+$receipt.totalBytes)
+            Write-Host ('REAL_START pid='+$pidValue+' slots=4')
+            # Steam A2S_INFO query to the dedicated game, not a TCP health check.
+            $queryPort=27016
+            $match=[regex]::Match($cfg,'(?im)^\s*steamQueryPort\s*=\s*(\d+)\s*;')
+            if($match.Success){$queryPort=[int]$match.Groups[1].Value}
+            $udp=New-Object System.Net.Sockets.UdpClient
+            $udp.Client.ReceiveTimeout=3000
+            $udp.Connect('127.0.0.1',$queryPort)
+            [byte[]]$query=@(255,255,255,255,84)+[Text.Encoding]::ASCII.GetBytes('Source Engine Query')+@(0)
+            $verified=$false
+            try {
+              for($i=0;$i -lt 50;$i++){
+                if(!(Get-Process -Id $pidValue -ErrorAction SilentlyContinue)){throw 'DayZ stopped during startup'}
+                try{
+                  [void]$udp.Send($query,$query.Length)
+                  $endpoint=New-Object System.Net.IPEndPoint ([Net.IPAddress]::Any),0
+                  [byte[]]$reply=$udp.Receive([ref]$endpoint)
+                  if($reply.Length -ge 9 -and $reply[4] -eq 65){
+                    [byte[]]$challenged=$query+$reply[5..8]
+                    [void]$udp.Send($challenged,$challenged.Length)
+                    $reply=$udp.Receive([ref]$endpoint)
+                  }
+                  if($reply.Length -gt 6 -and $reply[0] -eq 255 -and $reply[1] -eq 255 -and $reply[2] -eq 255 -and $reply[3] -eq 255 -and $reply[4] -eq 73){
+                    $offset=6
+                    $fields=@()
+                    for($j=0;$j -lt 4;$j++){
+                      $end=[Array]::IndexOf($reply,[byte]0,$offset)
+                      if($end -lt $offset){throw 'Invalid A2S reply'}
+                      $fields+=[Text.Encoding]::UTF8.GetString($reply,$offset,$end-$offset)
+                      $offset=$end+1
+                    }
+                    if($reply.Length -le ($offset+3)){throw 'Incomplete A2S player counts'}
+                    $max=[int]$reply[$offset+3]
+                    if($max -ne 4){throw ('Live server advertises '+$max+' slots, expected 4')}
+                    Write-Host ('REAL_GAME_QUERY_OK name='+$fields[0]+' map='+$fields[1]+' players='+$reply[$offset+2]+' max='+$max+' port='+$queryPort)
+                    $verified=$true
+                    break
+                  }
+                }catch [System.Net.Sockets.SocketException]{Start-Sleep -Seconds 3}
+              }
+            }finally{$udp.Dispose()}
+            if(!$verified){throw 'Actual DayZ process launched but no valid A2S game query was received'}
+            Write-Host 'PASS: official server installed, process alive, local Steam query and 4 advertised slots verified. No public player login tested.'
+          }finally{
+            Get-Process -Name DayZServer_x64 -ErrorAction SilentlyContinue|Where-Object {$_.Path -eq (Join-Path $dir 'DayZServer_x64.exe')}|Stop-Process -ErrorAction SilentlyContinue
+            $logs=Join-Path $dir 'profiles'
+            if(Test-Path $logs){Get-ChildItem $logs -Filter '*.RPT' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1 | ForEach-Object {Get-Content $_.FullName -Tail 30}}
+          }
