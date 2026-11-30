@@ -8,7 +8,7 @@ param(
  [ValidateRange(4,100)][ValidateScript({$_ % 2 -eq 0})][int]$Slots=4,
  [ValidateSet('pc','crossplay')][string]$Platform='pc',
  [ValidatePattern('^[a-z0-9-]*$')][string]$MapId='',
- [switch]$AcceptPublisherTerms,[switch]$Start
+ [switch]$AcceptPublisherTerms,[switch]$Start,[switch]$PublisherEntitlementApproved
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -59,12 +59,17 @@ if($GameKey -eq 'dayz' -and !(Test-Path -LiteralPath (Join-Path $dir 'serverDZ.c
  $cfg=$cfg.Replace('; ',';'+[Environment]::NewLine)
  [IO.File]::WriteAllText((Join-Path $dir 'serverDZ.cfg'),$cfg,$utf8)
 }
+$terrainArgs=''
+if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
+ $steamUser=Read-Host 'Compte Steam disposant de DayZ (mot de passe et Steam Guard uniquement dans SteamCMD)'
+ $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $steamUser
+}
 $configurator=Join-Path $PSScriptRoot 'Configure-CMDGameContent.ps1'
-& $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -Slots $Slots -Platform $Platform -Apply
+& $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -Slots $Slots -Platform $Platform -Apply -PublisherEntitlementApproved:$PublisherEntitlementApproved
 if(!$Start){return}
 if(@(Get-Process -Name $running -ErrorAction SilentlyContinue).Count){throw 'Another dedicated game became active; start deferred.'}
 $argsLine=switch($GameKey){
- 'dayz'{'-config=serverDZ.cfg -port=2302 -profiles=profiles -dologs -adminlog -netlog'}
+ 'dayz'{('-config=serverDZ.cfg -port=2302 -profiles=profiles -dologs -adminlog -netlog '+$terrainArgs).Trim()}
  'arma-reforger'{'-config config.json -profile profiles -maxFPS 60'}
  '7dtd'{'-configfile=cmdhosting-serverconfig.xml -dedicated -batchmode -nographics'}
  default{ $launch=Get-Content -LiteralPath (Join-Path $dir 'cmdhosting-launch.json') -Raw -Encoding UTF8|ConvertFrom-Json; @($launch.arguments) -join ' ' }
