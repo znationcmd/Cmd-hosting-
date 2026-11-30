@@ -24,28 +24,10 @@ $m=$maps[$MapId]
 $missionRoot=Join-Path $root 'mpmissions'
 $target=Join-Path $missionRoot $m.mission
 if(Test-Path -LiteralPath $target){throw 'Mission already exists; refusing overwrite.'}
-$steamDir=Split-Path -Parent $SteamCmdPath
-$keys=Join-Path $root 'keys'
-New-Item -ItemType Directory -Force -Path $keys,$missionRoot|Out-Null
-$loaded=@()
-foreach($id in $m.ids){
- # SteamCMD prompts locally for password/Steam Guard if required. Never capture/store a password.
- & $SteamCmdPath '+@ShutdownOnFailedCommand' '1' '+force_install_dir' $root '+login' $SteamUser '+workshop_download_item' '221100' $id 'validate' '+quit' | Out-Host
- if($LASTEXITCODE -ne 0){throw ('Workshop download failed: '+$id)}
- $src=$null
- foreach($candidate in @((Join-Path $root ('steamapps\workshop\content\221100\'+$id)),(Join-Path $steamDir ('steamapps\workshop\content\221100\'+$id)))){
-  if((Test-Path -LiteralPath $candidate -PathType Container) -and @(Get-ChildItem -LiteralPath $candidate -Recurse -Filter '*.pbo' -File).Count){$src=$candidate;break}
- }
- if(!$src){throw ('Workshop files not verified: '+$id)}
- $mod=Join-Path $root ('@CMD_'+$id)
- if(Test-Path -LiteralPath $mod){throw 'Mod directory already exists; refusing overwrite.'}
- Copy-Item -LiteralPath $src -Destination $mod -Recurse
- Get-ChildItem -LiteralPath $mod -Recurse -Filter '*.bikey' -File|ForEach-Object{
-  $dst=Join-Path $keys $_.Name
-  if(!(Test-Path -LiteralPath $dst)){Copy-Item -LiteralPath $_.FullName -Destination $dst}
- }
- $loaded+=('@CMD_'+$id)
-}
+$sync=Join-Path $PSScriptRoot 'Sync-CMDDayZWorkshop.ps1'
+if(!(Test-Path -LiteralPath $sync -PathType Leaf)){throw 'Workshop sync installer missing.'}
+$launchArgs=& $sync -ServerRoot $root -SteamCmdPath $SteamCmdPath -SteamUser $SteamUser -ModIdList ($m.ids -join ',') -InteractiveSteamLogin
+New-Item -ItemType Directory -Force -Path $missionRoot|Out-Null
 $temp=Join-Path ([IO.Path]::GetTempPath()) ('cmd-mission-'+[guid]::NewGuid().ToString('N'))
 try{
  if($m.zip){
@@ -63,4 +45,4 @@ try{
  Copy-Item -LiteralPath $source -Destination $target -Recurse
 }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Recurse -Force}}
 # Emit only the launch arguments on the success stream.
-return ('-mod="'+($loaded -join ';')+'"')
+return $launchArgs
