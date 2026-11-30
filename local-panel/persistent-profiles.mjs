@@ -5,9 +5,30 @@ import path from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {configureRental,rentalStatus,validateRentalPeriod} from './rental-policy.mjs';
 export const MAX_PROFILES=10000; // operational anti-abuse ceiling, not a rental time quota
-// A single catalogue entry for each game, independent of client platform.
-const SHARED_SERVER_GAMES=new Set(['ark-asa','arma-reforger']);
-export function cataloguePlatform(gameKey){return SHARED_SERVER_GAMES.has(gameKey)?'crossplay':'pc'}
+// Catalogue capability is independent from whether CMD Hosting has installed/tested the game.
+const CROSSPLAY_RULES=Object.freeze({
+ 'ark-asa':{state:'shared',note:'Serveur commun ; mods compatibles avec toutes les plateformes.'},
+ 'arma-reforger':{state:'shared',note:'Serveur commun ; scénario et mods compatibles.'},
+ '7dtd':{state:'shared',maxSlots:8,note:'Crossplay : 8 slots maximum, EAC actif, réglages compatibles et sans mods non compatibles.'},
+ 'palworld':{state:'shared',note:'Serveur commun ; CrossplayPlatforms et versions compatibles.'},
+ 'valheim':{state:'shared',note:'Serveur dédié avec backend crossplay.'},
+ 'fs25':{state:'shared',note:'Crossplay avec licences et mods compatibles.'},
+ 'factorio':{state:'shared',note:'Versions et contenus compatibles avec la console, connexion directe si nécessaire.'},
+ 'minecraft-bedrock':{state:'restricted',note:'Édition Bedrock commune ; ajout de serveur privé limité sur certaines consoles.'},
+ 'conan-exiles':{state:'announced',note:'Crossplay Enhanced annoncé après le lancement consoles prévu début 2027 ; non activé avant vérification.'},
+ 'satisfactory':{state:'session-only',note:'Crossplay en session ; serveur dédié PC seulement actuellement.'},
+ 'rust':{state:'separate',note:'Version Console distincte du serveur PC ; hébergeur console compatible requis.'},
+ 'dayz':{state:'separate',note:'Serveurs PC et consoles distincts ; fournisseur console requis.'},
+ 'ark-ase':{state:'restricted',note:'Éditions et réseaux distincts ; pas de serveur universel PC et consoles.'},
+ 'minecraft':{state:'pc',note:'Java distinct de Bedrock.'},
+ 'enshrouded':{state:'separate',note:'Pas de crossplay PC-console validé.'},
+ 'core-keeper':{state:'pc',note:'Crossplay entre boutiques PC uniquement.'},
+ 'unturned':{state:'separate',note:'Éditions console et PC distinctes.'},
+ 'terraria':{state:'review',note:'Compatibilité du serveur dédié à vérifier selon version.'},
+ 'vrising':{state:'review',note:'Crossplay serveur dédié PC-console non validé.'}
+});
+export function catalogueRule(gameKey){return CROSSPLAY_RULES[gameKey]||{state:'review',note:'Compatibilité interplateforme du serveur dédié à vérifier.'}}
+export function cataloguePlatform(gameKey){return catalogueRule(gameKey).state==='shared'?'crossplay':'pc'}
 export const GAME_SUGGESTIONS=Object.freeze([
  ['dayz','DayZ PC'],['ark-asa','ARK Survival Ascended'],['ark-ase','ARK Survival Evolved'],
  ['arma-reforger','Arma Reforger'],['arma-3','Arma 3'],['palworld','Palworld'],
@@ -17,7 +38,7 @@ export const GAME_SUGGESTIONS=Object.freeze([
  ['terraria','Terraria'],['factorio','Factorio'],['rust','Rust'],['vrising','V Rising'],
  ['sons-of-the-forest','Sons of the Forest'],['unturned','Unturned'],['core-keeper','Core Keeper'],
  ['anomalia','ANOMALIA PRIMEVAL OUTBOUNDUN']
-].map(([key,name])=>({key,name,crossplay:SHARED_SERVER_GAMES.has(key),defaultPlatform:cataloguePlatform(key)})));
+].map(([key,name])=>({key,name,crossplay:catalogueRule(key).state==='shared',defaultPlatform:cataloguePlatform(key),compatibility:catalogueRule(key),installationVerified:false})));
 function fail(message){throw new Error(message)}
 function validString(s,min,max){return typeof s==='string'&&s.trim().length>=min&&s.trim().length<=max&&!/[\x00-\x1f<>]/.test(s)}
 export function validateProfile(input){
@@ -28,8 +49,12 @@ export function validateProfile(input){
  const gameKey=String(input.gameKey||'custom').trim().toLowerCase();
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(gameKey))fail('Identifiant de jeu invalide.');
  if(input.map!==undefined&&(!validString(input.map,1,120)))fail('Nom de carte invalide.');
+ const rule=catalogueRule(gameKey);
+ const platform=String(input.platform||cataloguePlatform(gameKey)).toLowerCase().trim();
+ if(platform==='crossplay'&&rule.state!=='shared')fail('Crossplay serveur dédié non validé pour ce jeu.');
+ if(platform==='crossplay'&&rule.maxSlots&&slots>rule.maxSlots)fail('Crossplay : '+rule.maxSlots+' slots maximum pour ce jeu ; choisir le mode PC seul pour davantage.');
  return {name:input.name.trim(),gameName:input.gameName.trim(),gameKey,slots,
-  map:String(input.map||'').trim(),platform:String(input.platform||cataloguePlatform(gameKey)).slice(0,32)};
+  map:String(input.map||'').trim(),platform:platform.slice(0,32)};
 }
 export function lifetimeRegistry({file}){
  const filepath=path.resolve(file);
