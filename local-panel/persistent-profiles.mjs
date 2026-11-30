@@ -5,6 +5,9 @@ import path from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {configureRental,rentalStatus,validateRentalPeriod} from './rental-policy.mjs';
 export const MAX_PROFILES=10000; // operational anti-abuse ceiling, not a rental time quota
+// A single catalogue entry for each game, independent of client platform.
+const SHARED_SERVER_GAMES=new Set(['ark-asa','arma-reforger']);
+export function cataloguePlatform(gameKey){return SHARED_SERVER_GAMES.has(gameKey)?'crossplay':'pc'}
 export const GAME_SUGGESTIONS=Object.freeze([
  ['dayz','DayZ PC'],['ark-asa','ARK Survival Ascended'],['ark-ase','ARK Survival Evolved'],
  ['arma-reforger','Arma Reforger'],['arma-3','Arma 3'],['palworld','Palworld'],
@@ -14,7 +17,7 @@ export const GAME_SUGGESTIONS=Object.freeze([
  ['terraria','Terraria'],['factorio','Factorio'],['rust','Rust'],['vrising','V Rising'],
  ['sons-of-the-forest','Sons of the Forest'],['unturned','Unturned'],['core-keeper','Core Keeper'],
  ['anomalia','ANOMALIA PRIMEVAL OUTBOUNDUN']
-].map(([key,name])=>({key,name})));
+].map(([key,name])=>({key,name,crossplay:SHARED_SERVER_GAMES.has(key),defaultPlatform:cataloguePlatform(key)})));
 function fail(message){throw new Error(message)}
 function validString(s,min,max){return typeof s==='string'&&s.trim().length>=min&&s.trim().length<=max&&!/[\x00-\x1f<>]/.test(s)}
 export function validateProfile(input){
@@ -26,7 +29,7 @@ export function validateProfile(input){
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(gameKey))fail('Identifiant de jeu invalide.');
  if(input.map!==undefined&&(!validString(input.map,1,120)))fail('Nom de carte invalide.');
  return {name:input.name.trim(),gameName:input.gameName.trim(),gameKey,slots,
-  map:String(input.map||'').trim(),platform:String(input.platform||'pc').slice(0,32)};
+  map:String(input.map||'').trim(),platform:String(input.platform||cataloguePlatform(gameKey)).slice(0,32)};
 }
 export function lifetimeRegistry({file}){
  const filepath=path.resolve(file);
