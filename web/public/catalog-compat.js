@@ -137,8 +137,8 @@ function rpMapOptions(x){
  }
  const options=(config.choices||[]).filter(c=>!consoleGame||c.kind==="official");
  const custom=!!config.customAllowed&&!(consoleGame&&/^(DayZ|ARK: Survival Evolved)$/.test(title||''));
- const disabled=config.mode==='none';
- return{title,options,custom,disabled,consoleGame,notes:config.notes||'',requires:config.modRequirement||'',syntax:config.customSyntax||null};
+ const disabled=['none','unverified','fixed-world','development-world'].includes(config.mode);
+ return{title,options,custom,disabled,consoleGame,notes:config.notes||'',requires:config.modRequirement||'',syntax:config.customSyntax||null,discovery:config.discovery||null};
 }
 function rpSavedKey(x){return"cmd-hosting:map-draft:v1:"+rpOwnerId+":"+x.id}
 function rpDraft(x){try{const v=JSON.parse(localStorage.getItem(rpSavedKey(x))||"null");return v&&typeof v.name==='string'?v:null}catch(e){return null}}
@@ -164,6 +164,9 @@ async function rpOpenMap(x=chosen()){
  const card=box('🗺️ Carte — À choisir');card.id='cmdrpMapEditor';card.classList.add('cmdrp-map-editor');
  const help=mk('p',m.disabled?(m.title?'Aucun réglage de carte documenté pour '+m.title+' dans le catalogue actuel.':'Le jeu de ce serveur n’est pas identifié : vérifie le jeu associé à cette location.'):"Choisis uniquement une carte compatible avec "+(m.title||'ce jeu')+".");
  card.append(help);
+ if(m.discovery?.source&&/^https:\/\//.test(m.discovery.source)){
+  const source=mk('a','Rechercher les cartes communautaires chez l’éditeur ↗');source.href=m.discovery.source;source.target='_blank';source.rel='noopener noreferrer';card.append(source);
+ }
  if(!m.disabled){
  const choices=mk('select');choices.setAttribute('aria-label','Choisir une carte du jeu');
  choices.append(new Option('— Sélectionner une carte —',''));
