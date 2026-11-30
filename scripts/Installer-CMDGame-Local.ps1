@@ -9,7 +9,8 @@ param(
  [ValidateSet('pc','crossplay')][string]$Platform='pc',
  [ValidatePattern('^[a-z0-9-]*$')][string]$MapId='',
  [switch]$AcceptPublisherTerms,[switch]$Start,[switch]$PublisherEntitlementApproved,
- [string]$ModIdList='', [string]$CustomMapValue=''
+ [string]$ModIdList='', [string]$CustomMapValue='',
+ [ValidatePattern('^$|^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$')][string]$SteamUser=''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -44,7 +45,9 @@ if(!(Test-Path -LiteralPath $steam -PathType Leaf)){
  }finally{Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue}
 }
 $installer=Join-Path $PSScriptRoot 'Install-CMDGameServer.ps1'
-& $installer -Game $names[$GameKey] -ServerId $ServerId -InstallRoot $base -SteamCmdPath $steam -Install -AcceptPublisherTerms
+$loginArgs=@{}
+if($SteamUser){$loginArgs=@{SteamUser=$SteamUser;InteractiveSteamLogin=$true}}
+& $installer -Game $names[$GameKey] -ServerId $ServerId -InstallRoot $base -SteamCmdPath $steam -Install -AcceptPublisherTerms @loginArgs
 $receipt=Get-Content -LiteralPath (Join-Path $dir 'cmdhosting-steam-validation.json') -Raw -Encoding UTF8|ConvertFrom-Json
 if($receipt.schema -ne 'cmd-hosting/steam-validation-v1' -or $receipt.steamValidated -ne $true){throw 'Steam validation receipt missing.'}
 $exe=Join-Path $dir $exes[$GameKey]
@@ -62,12 +65,26 @@ if($GameKey -eq 'dayz' -and !(Test-Path -LiteralPath (Join-Path $dir 'serverDZ.c
 }
 $terrainArgs=''
 if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
- $steamUser=Read-Host 'Compte Steam disposant de DayZ (mot de passe et Steam Guard uniquement dans SteamCMD)'
- $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $steamUser
+ if(!$SteamUser){throw 'A licensed Steam account is required for DayZ Workshop; choose it before installation.'}
+ $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser
 }
 $mods=@($ModIdList -split ',' | Where-Object {$_})
+if($GameKey -eq 'dayz' -and $mods.Count){
+ if(!$SteamUser){throw 'DayZ Workshop needs a licensed Steam account.'}
+ $extra=@($mods|Where-Object {$terrainArgs -notmatch ('@CMD_'+[regex]::Escape([string]$_)+'(?:;|"$)')})
+ if($extra.Count){
+  $extraArgs=& (Join-Path $PSScriptRoot 'Sync-CMDDayZWorkshop.ps1') -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser -ModIdList ($extra -join ',') -InteractiveSteamLogin
+  $parts=@(@($terrainArgs,$extraArgs)|Where-Object {$_}|ForEach-Object {$_.Trim() -replace '^[-]mod="','' -replace '"$',''})
+  $terrainArgs='-mod="'+($parts -join ';')+'"'
+ }
+}
 $configurator=Join-Path $PSScriptRoot 'Configure-CMDGameContent.ps1'
 & $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -ModIds $mods -CustomMapValue $CustomMapValue -Slots $Slots -Platform $Platform -Apply -PublisherEntitlementApproved:$PublisherEntitlementApproved
+if($GameKey -eq 'dayz' -and $terrainArgs){
+ $ids=@([regex]::Matches($terrainArgs,'@CMD_([1-9][0-9]{0,12})')|ForEach-Object {$_.Groups[1].Value}|Select-Object -Unique)
+ $maintenance=@{schema='cmd-hosting/dayz-workshop-v1';serverId=$ServerId;gameRoot=$dir;steamCmdPath=$steam;steamUser=$SteamUser;modIds=@($ids);intervalMinutes=180}
+ [IO.File]::WriteAllText((Join-Path $dir 'cmdhosting-workshop.json'),($maintenance|ConvertTo-Json -Depth 6),$utf8)
+}
 if(!$Start){return}
 if(@(Get-Process -Name $running -ErrorAction SilentlyContinue).Count){throw 'Another dedicated game became active; start deferred.'}
 $argsLine=switch($GameKey){
