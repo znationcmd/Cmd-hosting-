@@ -84,6 +84,9 @@ if($GameKey -eq 'dayz'){
  if([regex]::Matches($body,$rx).Count -ne 1){throw 'DayZ mission template must appear exactly once.'}
  Backup $cfg
  $updated=[regex]::Replace($body,$rx,('$1'+$mapValue+'$2'))
+ $slotRx='(?im)^(\s*maxPlayers\s*=\s*)\d+(\s*;)'
+ if([regex]::Matches($updated,$slotRx).Count -ne 1){throw 'DayZ maxPlayers missing or ambiguous.'}
+ $updated=[regex]::Replace($updated,$slotRx,[System.Text.RegularExpressions.MatchEvaluator]{param($m) $m.Groups[1].Value+[string]$Slots+$m.Groups[2].Value})
  [IO.File]::WriteAllText($cfg,$updated,$utf8)
 }elseif($GameKey -eq 'arma-reforger'){
  $cfg=Join-Path $root 'config.json'
