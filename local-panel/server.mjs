@@ -27,6 +27,7 @@ const manifestPath=path.join(stateDir,'servers.json');
 const keyFile=path.join(stateDir,'access-token.txt');
 const lifetime=lifetimeRegistry({file:path.join(stateDir,'persistent-game-profiles.json')});
 const listenHost=process.env.CMD_FILES_LISTEN_HOST||'127.0.0.1';
+const lanInstallEnabled=listenHost==='0.0.0.0'&&process.env.CMD_FILES_LAN_INSTALL==='1';
 const port=Number(process.env.CMD_FILES_PORT||8788);
 const DAYZ_SCRIPT=path.resolve(HERE,'..','scripts','Installer-DayZ-PC-1-clic.ps1');
 let dayzSetup={state:'idle',startedAt:null,finishedAt:null,exitCode:null};
@@ -65,6 +66,28 @@ const locallyRequested=req=>{
  const ip=req.socket.remoteAddress||'';
  return ip==='127.0.0.1'||ip==='::1'||ip==='::ffff:127.0.0.1';
 };
+// Called only after the existing bearer-token and origin checks.
+// Never expose install commands to Internet clients, forwarded headers or other networks.
+function privateIPv4(value){
+ const ip=String(value||'').replace(/^::ffff:/i,'');
+ const octets=ip.split('.');
+ if(octets.length!==4||octets.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>255))return null;
+ const n=octets.map(Number);
+ if(!(n[0]===10||n[0]===192&&n[1]===168||n[0]===172&&n[1]>=16&&n[1]<=31))return null;
+ return n.reduce((a,b)=>(a*256+b)>>>0,0);
+}
+function samePrivateNetwork(remote,interfaces){
+ const ip=privateIPv4(remote);if(ip===null)return false;
+ return Object.values(interfaces).flat().some(info=>{
+  if(!info||info.internal||info.family!=='IPv4')return false;
+  const host=privateIPv4(info.address);
+  const bytes=String(info.netmask||'').split('.');
+  if(host===null||bytes.length!==4||bytes.some(x=>!/^\d{1,3}$/.test(x)||Number(x)>255))return false;
+  const mask=bytes.reduce((a,b)=>(a*256+Number(b))>>>0,0);
+  return mask!==0&&(ip&mask)===(host&mask);
+ });
+}
+const mayInstallFromRequest=req=>process.platform==='win32'&&(locallyRequested(req)||(lanInstallEnabled&&!req.headers.forwarded&&!req.headers['x-forwarded-for']&&samePrivateNetwork(req.socket.remoteAddress,os.networkInterfaces())));
 function localNetworkAddresses(){
  if(listenHost==='127.0.0.1'||listenHost==='::1')return [];
  const found=[];
@@ -286,7 +309,7 @@ async function profileModView(id){
 }
 async function action(req,res,url){
  const route=url.pathname,method=req.method;
- if(route==='/api/status'&&method==='GET')return reply(res,200,{name:'CMD Hosting Fichiers',mode:'local-host',railway:false,defaultRoot:installRoot,bind:listenHost,pcOnline:true,lanEnabled:listenHost==='0.0.0.0',lanAddresses:localNetworkAddresses(),remoteInternetEnabled:false,phoneRequiresSameWifi:true,gameServerInstalledNotImplied:true});
+ if(route==='/api/status'&&method==='GET')return reply(res,200,{name:'CMD Hosting Fichiers',mode:'local-host',railway:false,defaultRoot:installRoot,bind:listenHost,pcOnline:true,lanEnabled:listenHost==='0.0.0.0',lanAddresses:localNetworkAddresses(),remoteInternetEnabled:false,phoneRequiresSameWifi:true,phoneInstallEnabled:lanInstallEnabled&&process.platform==='win32',gameServerInstalledNotImplied:true});
  if(route==='/api/worker/setup'&&method==='POST'){
   if(!locallyRequested(req)||process.platform!=='win32')throw bad(403,'Association depuis le PC Windows hôte uniquement.');
   const data=await jsonBody(req,1024);
@@ -317,7 +340,7 @@ async function action(req,res,url){
   const saved=await lifetime.rentalView(),available=await listed();
   return reply(res,200,{profiles:saved.map(p=>({...p,linkedFilesAvailable:available.some(x=>x.id===p.id),
    gameInstalledVerified:available.some(x=>x.id===p.id&&x.installed),runningVerified:false,
-   installer:localInstallGames[p.gameKey]||null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:locallyRequested(req)&&process.platform==='win32'})),
+   installer:localInstallGames[p.gameKey]||null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:mayInstallFromRequest(req)})),
    oneGameRunningAtATime:true,autoDelete:false,expiryDays:null,
    rentalPeriodsDays:[3,30,90,365],rentalExpiryAction:'suspend-without-deletion',dataRetention:'until-owner-explicit-deletion',billingConnected:false,
    serverCreatedDoesNotMeanInstalled:true});
@@ -335,7 +358,7 @@ async function action(req,res,url){
   return reply(res,200,{updated:true,profile:updated});
  }
  if(route==='/api/library/profiles/install'&&method==='POST'){
-  if(!locallyRequested(req)||process.platform!=='win32')throw bad(403,'Installation autorisée depuis le PC Windows hôte uniquement.');
+  if(!mayInstallFromRequest(req))throw bad(403,'Installation autorisée sur le PC hôte ou depuis le réseau Wi-Fi privé explicitement autorisé.');
   const data=await jsonBody(req,2048);
   if(!validId(data.id)||data.confirmed!==true||data.publisherTermsAccepted!==true)throw bad(400,'Confirme le téléchargement et les conditions éditeurs.');
   const profile=(await lifetime.list()).find(p=>p.id===data.id);
@@ -755,4 +778,4 @@ async function start(){
  return server;
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))start().catch(e=>{console.error(e);process.exitCode=1});
-export {start,normRel,within,pathChecked,profiles};
+export {start,normRel,within,pathChecked,profiles,samePrivateNetwork};
