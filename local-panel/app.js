@@ -229,10 +229,12 @@ $('dayzTerms').addEventListener('change',()=>safe(refreshDayzInstall));
 $('checkDayz').onclick=()=>safe(async()=>{await refreshDayzInstall();await refresh()});
 $('createDayz').onclick=()=>safe(async()=>{
  if(!$('dayzTerms').checked)throw Error('Accepte d’abord les conditions des éditeurs.');
- if(!confirm('Télécharger et installer le vrai serveur DayZ PC (SteamCMD 223350) sur CET ordinateur ? Tu devras aussi confirmer dans la fenêtre Windows.'))return;
+ const slots=Number($('dayzSlots').value);
+ if(!Number.isInteger(slots)||slots<1||slots>100)throw Error('Choisis un nombre entier de slots entre 1 et 100.');
+ if(!confirm('Installer le vrai serveur DayZ PC gratuit avec '+slots+' slots sur CET ordinateur ? Confirme aussi dans la fenêtre Windows.'))return;
  $('createDayz').disabled=true;
  const result=await api('/api/install/dayz',{method:'POST',headers:{'content-type':'application/json'},
-  body:JSON.stringify({confirmed:true,publisherTermsAccepted:true})});
+  body:JSON.stringify({confirmed:true,publisherTermsAccepted:true,slots})});
  dayzMessage(result.message||'Installation DayZ demandée sur ce PC.');
  await refreshDayzInstall();
 });
