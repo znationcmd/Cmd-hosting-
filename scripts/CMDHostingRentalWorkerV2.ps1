@@ -318,6 +318,14 @@ if($Diagnose){
 if($AuthorizeBeta){
  $cfg=Json $settings
  if($cfg.ownerPublisherTermsApproved -ne $true){throw 'Publisher terms not approved.'}
+ try{
+  $state=Api '/v1/provisioning/worker/status' @{}
+  if($state.workerAuthorized -eq $true -and [string]$state.nodeId -eq [string]$cfg.nodeId){
+   Write-Log 'Free beta authorization already active for this machine. No new code required.'
+   exit 0
+  }
+ }catch{Write-Host 'Verification of existing authorization unavailable; code may be required.'}
+
  $code=$env:CMD_HOSTING_BETA_GRANT
  Remove-Item Env:CMD_HOSTING_BETA_GRANT -ErrorAction SilentlyContinue
  if(!$code){$code=Read-Host 'Code unique CMD Hosting beta'}
