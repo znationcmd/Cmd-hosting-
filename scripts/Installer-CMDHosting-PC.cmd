@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 title CMD Hosting - Agent serveur Windows
-set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/bf67b6e928d20a784264c10ef29e0bf4372043b2/scripts/CMDHostingRentalWorkerV2.ps1"
+set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/c1302ecee259a98fc4e6fe949289325da9e55fb7/scripts/CMDHostingRentalWorkerV2.ps1"
 set "CMD_WORKER_FILE=%TEMP%\CMDHostingRentalWorkerV2-verified.ps1"
 echo.
 echo ==========================================
