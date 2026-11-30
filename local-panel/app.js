@@ -189,6 +189,7 @@ async function refreshMaps(){
   select.disabled=false;$('applyMap').disabled=false;if(r.maps.some(m=>m.id===r.active))select.value=r.active;
  }
  $('mapCurrent').textContent='Actuellement : '+(r.active||'inconnue');
+ try{const capacity=await api('/api/slots?id='+encodeURIComponent(current.id));$('installedDayzSlots').value=capacity.slots??100;$('currentDayzSlots').textContent='Slots actuels : '+(capacity.slots??'non définis');$('applyDayzSlots').disabled=false;}catch(e){$('applyDayzSlots').disabled=true;$('currentDayzSlots').textContent=e.message;}
 }
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();safe(async()=>{
  token=$('token').value.trim();await api('/api/servers');$('token').value='';
@@ -421,6 +422,13 @@ $('saveFile').onclick=()=>safe(async()=>{
   body:JSON.stringify({content:$('fileEditor').value,confirmStopped:true})
  });
  notice('Fichier sauvegardé avec copie de sécurité : '+editing);await files(folder);
+});
+$('applyDayzSlots').onclick=()=>safe(async()=>{
+ const slots=Number($('installedDayzSlots').value);
+ if(!Number.isInteger(slots)||slots<1||slots>100)throw Error('Choisis entre 1 et 100 slots.');
+ if(!confirm('Serveur arrêté ? Enregistrer '+slots+' slots avec sauvegarde de serverDZ.cfg ?'))return;
+ await api('/api/slots?id='+encodeURIComponent(current.id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slots,confirmStopped:true})});
+ notice('Slots enregistrés. Redémarre le serveur pour appliquer.');await refreshMaps();
 });
 $('applyMap').onclick=()=>safe(async()=>{
  if(!$('mapSelect').value)throw Error('Aucune mission installée.');
