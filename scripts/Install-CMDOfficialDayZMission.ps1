@@ -31,7 +31,7 @@ if($missing.Count){
 $cfg=Join-Path $root 'serverDZ.cfg'
 if(!(Test-Path -LiteralPath $cfg)){
  $body=@(
- 'hostname = "CMD Hosting";','password = "";','maxPlayers = '+$Slots+';','verifySignatures = 2;','forceSameBuild = 1;','steamQueryPort = 27016;',
+ 'hostname = "CMD Hosting";','password = "";',('maxPlayers = '+$Slots+';'),'verifySignatures = 2;','forceSameBuild = 1;','steamQueryPort = 27016;',
  ('class Missions { class DayZ { template = "'+$mission+'"; }; };')
  ) -join [Environment]::NewLine
  [IO.File]::WriteAllText($cfg,$body,([Text.UTF8Encoding]::new($false)))
