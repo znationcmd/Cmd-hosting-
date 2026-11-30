@@ -233,9 +233,13 @@ $('createDayz').onclick=()=>safe(async()=>{
  const slots=Number($('dayzSlots').value);
  if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw Error('Choisis 4, 6, 8, 10… jusqu’à 100 slots.');
  if(!confirm('Installer le vrai serveur DayZ PC gratuit avec '+slots+' slots sur CET ordinateur ? Confirme aussi dans la fenêtre Windows.'))return;
+ const user=prompt('Nom de compte Steam disposant de DayZ (jamais le mot de passe).','');
+ if(user===null)return;
+ const steamUser=user.trim();
+ if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
  $('createDayz').disabled=true;
  const result=await api('/api/install/dayz',{method:'POST',headers:{'content-type':'application/json'},
-  body:JSON.stringify({confirmed:true,publisherTermsAccepted:true,slots})});
+  body:JSON.stringify({confirmed:true,publisherTermsAccepted:true,slots,steamUser})});
  dayzMessage(result.message||'Installation DayZ demandée sur ce PC.');
  await refreshDayzInstall();
 });
@@ -420,8 +424,9 @@ async function refreshLifetime(){
     }
     let modIds=[],customMapValue='',steamUser='';
     if(item.gameKey==='dayz'){
-     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). Laisse vide uniquement pour tenter une installation anonyme.','');
+     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). La connexion anonyme est refusée par Steam.','');
      if(user===null)return;steamUser=user.trim();
+     if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
      const ids=prompt('IDs des mods Steam Workshop supplémentaires, séparés par des virgules (facultatif)','');
      if(ids===null)return;modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
     }
