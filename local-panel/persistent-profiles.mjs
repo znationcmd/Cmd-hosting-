@@ -48,7 +48,7 @@ export function validateProfile(input){
  if(!Number.isInteger(slots)||slots<4||slots>500||slots%2!==0)fail('Slots demandés : 4, 6, 8… jusqu’à 500 ; limites réelles propres à chaque jeu.');
  const gameKey=String(input.gameKey||'custom').trim().toLowerCase();
  if(!/^[a-z0-9][a-z0-9-]{0,63}$/.test(gameKey))fail('Identifiant de jeu invalide.');
- if(input.map!==undefined&&(!validString(input.map,1,120)))fail('Nom de carte invalide.');
+ if(input.map!==undefined&&input.map!==''&&(!validString(input.map,1,120)))fail('Nom de carte invalide.');
  const rule=catalogueRule(gameKey);
  const platform=String(input.platform||cataloguePlatform(gameKey)).toLowerCase().trim();
  if(platform==='crossplay'&&rule.state!=='shared')fail('Crossplay serveur dédié non validé pour ce jeu.');
