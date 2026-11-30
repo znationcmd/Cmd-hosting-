@@ -30,6 +30,7 @@ const listenHost=process.env.CMD_FILES_LISTEN_HOST||'127.0.0.1';
 const port=Number(process.env.CMD_FILES_PORT||8788);
 const DAYZ_SCRIPT=path.resolve(HERE,'..','scripts','Installer-DayZ-PC-1-clic.ps1');
 let dayzSetup={state:'idle',startedAt:null,finishedAt:null,exitCode:null};
+const mapCatalogue=JSON.parse(await readFile(path.join(HERE,'map-catalog.json'),'utf8')).games;
 const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
@@ -288,7 +289,7 @@ async function action(req,res,url){
  if(route==='/api/servers'&&method==='GET')return reply(res,200,{servers:await listed(),catalogueNote:'Tous les jeux avec des fichiers sur un hôte peuvent être enregistrés; aucune arborescence fictive.'});
  if(route==='/api/profile/workshop'&&method==='GET')return reply(res,200,await profileModView(url.searchParams.get('id')));
  if(route==='/api/library/catalogue'&&method==='GET'){
-  return reply(res,200,{suggestions:GAME_SUGGESTIONS,freeGameName:true,serverSoftwareMayBeUnavailable:true,
+  return reply(res,200,{suggestions:GAME_SUGGESTIONS.map(g=>({...g,maps:mapCatalogue[g.key]||[]})),freeGameName:true,serverSoftwareMayBeUnavailable:true,
    note:'Choisis un jeu ou saisis le nom de n’importe quel jeu du catalogue. Profil sans échéance ; logiciel serveur officiel nécessaire pour jouer.'});
  }
  if(route==='/api/library/profiles'&&method==='GET'){
@@ -325,6 +326,8 @@ async function action(req,res,url){
   if(!['pc','crossplay'].includes(profile.platform))throw bad(422,'Fournisseur console agréé requis.');
   if(profile.gameKey==='7dtd'&&profile.platform==='crossplay'&&profile.slots>8)throw bad(422,'7DTD crossplay : maximum 8 slots.');
   const mapId=String(data.mapId||spec.maps[0]||'');
+  const catalogueMap=(mapCatalogue[profile.gameKey]||[]).find(m=>m.name.toLowerCase()===String(profile.map||'').trim().toLowerCase());
+  if(catalogueMap?.kind==='announced')throw bad(422,'Carte annoncée : disponibilité éditeur à confirmer avant installation.');
   if(spec.auto&&!spec.maps.includes(mapId))throw bad(422,'Sélectionne une carte officiellement intégrée.');
   if([...localInstallJobs.values()].some(j=>j.state==='installation')||activeSession()||gameProcessesRunning())throw bad(409,'Un serveur ou une installation est déjà actif.');
   if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent.');
