@@ -303,7 +303,8 @@ function updateCatalogueSlots(){
  for(const map of game?.maps||[]){
   const option=document.createElement('option');
   option.value=map.name;
-  option.label=map.kind==='announced'?'Annoncée / à vérifier':map.kind==='community'?'Communautaire · compatibilité à vérifier':'Officielle · disponibilité à vérifier';
+   const labels={announced:'À venir',community:'Communautaire','creator-dlc':'Creator DLC',dlc:'DLC','publisher-modhub':'ModHub',pregen:'Prégénérée',generated:'Générée',dimension:'Dimension','world-type':'Type de monde',legacy:'Ancienne carte',custom:'Personnalisée','development-first':'Première carte en développement',official:'Officielle'};
+  option.label=[labels[map.kind]||map.kind,map.edition,map.areaKm2!=null?map.areaKm2.toLocaleString('fr-FR')+' km²':null,'Disponibilité à vérifier'].filter(Boolean).join(' · ');
   mapList.append(option);
  }
  const field=$('lifetimeSlots');
