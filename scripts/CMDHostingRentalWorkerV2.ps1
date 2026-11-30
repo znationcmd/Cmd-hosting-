@@ -328,7 +328,9 @@ function Sync-AuthorizedNode($cfg){
   $temp=$settings+'.'+[guid]::NewGuid().ToString('N')+'.tmp'
   try{
    [IO.File]::WriteAllText($temp,($cfg|ConvertTo-Json -Depth 20),[Text.UTF8Encoding]::new($false))
-   [IO.File]::Replace($temp,$settings,$null)
+   $replaceBackup=$settings+'.atomic-backup-'+[guid]::NewGuid().ToString('N')+'.bak'
+   [IO.File]::Replace($temp,$settings,$replaceBackup)
+   if([string](Json $settings).nodeId -cne $bound){throw 'Node synchronization verification failed.'}
   }finally{if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force}}
   Write-Log 'Local node synchronized with authenticated cloud permission. Settings backed up.'
  }
