@@ -297,7 +297,9 @@ if($Diagnose){
  $cloudReachable=$false
  try{$probe=Invoke-WebRequest -UseBasicParsing -Uri ($cloud+'/health') -TimeoutSec 12;$cloudReachable=$probe.StatusCode -eq 200}catch{}
  $ready=[bool]$scheduled -and $scriptExists -and $paired -and $steamPresent -and $configValid -and $cloudReachable
- Write-Host ('Agent V5 identifiable : '+[bool](Existing-Node))
+ $legacyDetected=[bool](Existing-Node)
+ Write-Host ('Agent CMD Hosting V2 detecte : '+([bool]$scheduled -and $scriptExists))
+ Write-Host ('Ancien agent V5 (facultatif) : '+$(if($legacyDetected){'detecte'}else{'non detecte - non requis pour le Worker V2'}))
  Write-Host ('Worker programme : '+[bool]$scheduled)
  Write-Host ('Fichier worker : '+$scriptExists)
  Write-Host ('Configuration valide : '+$configValid)
