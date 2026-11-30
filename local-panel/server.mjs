@@ -30,7 +30,8 @@ const listenHost=process.env.CMD_FILES_LISTEN_HOST||'127.0.0.1';
 const port=Number(process.env.CMD_FILES_PORT||8788);
 const DAYZ_SCRIPT=path.resolve(HERE,'..','scripts','Installer-DayZ-PC-1-clic.ps1');
 let dayzSetup={state:'idle',startedAt:null,finishedAt:null,exitCode:null};
-const mapCatalogue=JSON.parse(await readFile(path.join(HERE,'map-catalog.json'),'utf8')).games;
+const mapRegistry=JSON.parse(await readFile(path.join(HERE,'map-catalog.json'),'utf8'));
+const mapCatalogue=mapRegistry.games;
 const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
@@ -288,8 +289,17 @@ async function action(req,res,url){
  if(route==='/api/status'&&method==='GET')return reply(res,200,{name:'CMD Hosting Fichiers',mode:'local-host',railway:false,defaultRoot:installRoot,bind:listenHost,pcOnline:true,lanEnabled:listenHost==='0.0.0.0',lanAddresses:localNetworkAddresses(),remoteInternetEnabled:false,phoneRequiresSameWifi:true,gameServerInstalledNotImplied:true});
  if(route==='/api/servers'&&method==='GET')return reply(res,200,{servers:await listed(),catalogueNote:'Tous les jeux avec des fichiers sur un hôte peuvent être enregistrés; aucune arborescence fictive.'});
  if(route==='/api/profile/workshop'&&method==='GET')return reply(res,200,await profileModView(url.searchParams.get('id')));
+ if(route==='/api/library/maps'&&method==='GET'){
+  const game=String(url.searchParams.get('game')||'').trim();
+  const q=String(url.searchParams.get('q')||'').trim().normalize('NFC').toLowerCase().slice(0,120);
+  const kind=String(url.searchParams.get('kind')||'').trim();
+  const normalize=s=>s.normalize('NFC').toLowerCase();
+  const rows=Object.entries(mapCatalogue).filter(([k])=>!game||k===game)
+   .flatMap(([gameKey,maps])=>maps.filter(m=>(!kind||m.kind===kind)&&(!q||normalize(m.name).includes(q))).map(m=>({...m,gameKey,source:mapRegistry.sources?.[gameKey]||null})));
+  return reply(res,200,{total:rows.length,maps:rows,inventoryVerified:false,installationVerified:false});
+ }
  if(route==='/api/library/catalogue'&&method==='GET'){
-  return reply(res,200,{suggestions:GAME_SUGGESTIONS.map(g=>({...g,maps:mapCatalogue[g.key]||[]})),freeGameName:true,serverSoftwareMayBeUnavailable:true,
+  return reply(res,200,{suggestions:GAME_SUGGESTIONS.map(g=>({...g,maps:mapCatalogue[g.key]||[],mapSource:mapRegistry.sources?.[g.key]||null,mapOptions:mapRegistry.options?.[g.key]||null})),freeGameName:true,serverSoftwareMayBeUnavailable:true,
    note:'Choisis un jeu ou saisis le nom de n’importe quel jeu du catalogue. Profil sans échéance ; logiciel serveur officiel nécessaire pour jouer.'});
  }
  if(route==='/api/library/profiles'&&method==='GET'){
