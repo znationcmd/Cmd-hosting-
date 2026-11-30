@@ -303,7 +303,7 @@ async function loadLifetimeCatalogue(){
  const datalist=$('lifetimeGames');datalist.replaceChildren();
  for(const g of lifetimeCatalogue){
   const option=document.createElement('option');
-  option.value=g.name;option.label=g.key;
+  option.value=g.name;option.label=g.crossplay?'Crossplay':g.key;
   datalist.append(option);
  }
 }
@@ -388,7 +388,7 @@ $('createLifetimeForm').addEventListener('submit',event=>{
   const map=$('lifetimeMap').value.trim();
   const result=await api('/api/library/profiles',{
    method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify({gameName,gameKey:guess?.key||'custom',name,slots,map,platform:'pc'})
+   body:JSON.stringify({gameName,gameKey:guess?.key||'custom',name,slots,map,platform:guess?.defaultPlatform||'pc'})
   });
   $('lifetimeServerName').value='';$('lifetimeMap').value='';
   await refreshLifetime();
