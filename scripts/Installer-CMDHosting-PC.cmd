@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 title CMD Hosting - Agent serveur Windows
-set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/bef7b8f578f5b5a4441dbdc1bb940b62bfd8e490/scripts/CMDHostingRentalWorkerV2.ps1"
+set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/2c586e9e4b6156c97d55ab94d3d6de423d84cb09/scripts/CMDHostingRentalWorkerV2.ps1"
 set "CMD_WORKER_FILE=%TEMP%\CMDHostingRentalWorkerV2-verified.ps1"
 echo.
 echo ==========================================
@@ -22,9 +22,11 @@ echo 1 - Diagnostiquer la liaison PC et CMD Hosting (sans modification)
 echo 2 - Installer le worker de serveurs (association et conditions editeur requises)
 echo 3 - Executer une verification des taches autorisees une seule fois
 echo 4 - Mettre a jour le worker existant (conserve les serveurs et les reglages)
-echo 5 - Quitter
-choice /c 12345 /n /m "Selection [1-5] : "
-if errorlevel 5 exit /b 0
+echo 5 - Autoriser le worker pour la beta gratuite (code unique)
+echo 6 - Quitter
+choice /c 123456 /n /m "Selection [1-6] : "
+if errorlevel 6 exit /b 0
+if errorlevel 5 goto AUTHORIZE
 if errorlevel 4 goto UPDATE
 if errorlevel 3 goto ONCE
 if errorlevel 2 goto INSTALL
@@ -50,5 +52,11 @@ goto MENU
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CMD_WORKER_FILE%" -Update
 if errorlevel 1 (echo ERREUR : mise a jour non appliquee.) else (echo Mise a jour appliquee.)
 echo.
+pause
+goto MENU
+
+:AUTHORIZE
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CMD_WORKER_FILE%" -AuthorizeBeta
+if errorlevel 1 (echo ERREUR : autorisation non appliquee.) else (echo Autorisation appliquee.)
 pause
 goto MENU
