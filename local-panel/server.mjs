@@ -568,6 +568,23 @@ async function action(req,res,url){
   await atomicSave(instance,rel,payload,{create:true});
   return reply(res,201,{ok:true,path:rel});
  }
+ if(route==='/api/slots'&&(method==='GET'||method==='POST')){
+  if(instance.game!=='dayz')throw bad(422,'Réglage direct des slots disponible pour DayZ PC.');
+  const cfg=await pathChecked(instance.root,'serverDZ.cfg');
+  const original=await readFile(cfg,'utf8');
+  const rx=/^([ \t]*maxPlayers[ \t]*=[ \t]*)\d+([ \t]*;)/gim;
+  const found=[...original.matchAll(rx)];
+  if(found.length>1||(!found.length&&/\bmaxPlayers\s*=/i.test(original)))throw bad(409,'Configuration maxPlayers ambiguë.');
+  const current=found.length?Number(/\d+/.exec(found[0][0])[0]):null;
+  if(method==='GET')return reply(res,200,{slots:current,min:1,max:100,restartRequired:true});
+  if(!locallyRequested(req))throw bad(403,'Modification autorisée depuis le PC hôte.');
+  const data=await jsonBody(req,2048);
+  if(!Number.isInteger(data.slots)||data.slots<1||data.slots>100)throw bad(400,'Slots : entier entre 1 et 100.');
+  if(data.confirmStopped!==true||gameProcessesRunning())throw bad(409,'Arrête les serveurs dédiés avant le changement.');
+  const updated=found.length?original.replace(rx,(_,a,b)=>a+data.slots+b):'maxPlayers = '+data.slots+';\n'+original;
+  await atomicSave(instance,'serverDZ.cfg',updated);
+  return reply(res,200,{ok:true,slots:data.slots,backup:true,restartRequired:true});
+ }
  if(route==='/api/maps'&&method==='GET'){
   if(instance.game!=='dayz')return reply(res,200,{mode:'config-only',maps:[],note:'Ouvre les fichiers de configuration pour ce jeu; aucune carte fictive.'});
   let folders=[];try{folders=await readdir(await pathChecked(instance.root,'mpmissions',{dir:true}),{withFileTypes:true})}catch{}
