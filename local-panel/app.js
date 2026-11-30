@@ -398,10 +398,21 @@ async function refreshLifetime(){
       if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
      }
     }
+    let modIds=[],customMapValue='';
+    if(['ark-asa','arma-reforger'].includes(item.gameKey)){
+     if(mapId==='community'){
+      customMapValue=prompt(item.gameKey==='arma-reforger'?'Scenario ID du Workshop Bohemia, ex. {GUID}Missions/Nom.conf':'Nom de lancement CurseForge de la carte (ex. Map_WP)')||'';
+      if(!customMapValue)return;
+     }
+     const ids=prompt(item.gameKey==='arma-reforger'?'IDs Workshop Bohemia (GUID), séparés par des virgules':'IDs de projets CurseForge, séparés par des virgules','');
+     if(ids===null)return;
+     modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
+     if(mapId==='community'&&!modIds.length)throw Error('Ajoute les IDs de la carte et de ses dépendances.');
+    }
     if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
     if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
     install.disabled=true;
-    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
     notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
    });
    actions.append(install);
