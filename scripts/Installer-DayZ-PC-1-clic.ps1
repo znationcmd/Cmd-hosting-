@@ -10,7 +10,7 @@ param(
  [string]$InstallRoot='',
  [switch]$NoStartPrompt,
  [switch]$StartAfterInstall,
- [ValidateRange(1,100)][int]$Slots=100
+ [ValidateRange(4,100)][ValidateScript({$_ % 2 -eq 0})][int]$Slots=4
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
