@@ -51,6 +51,7 @@ jobs:
             if ($errors -and $errors.Count) { $errors | Format-List Message,Extent; throw "Invalid PowerShell: $file" }
             Write-Host "Syntax OK: $file"
           }
+          ./tests/windows-game-content.ps1
   publish:
     if: github.event_name != 'pull_request'
     needs: [test]
