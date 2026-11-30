@@ -26,23 +26,24 @@ try{
  const index=await get('/');
  console.log('PUBLIC WEBSITE '+index.status+' bytes='+Buffer.byteLength(index.body));
  if(index.status!==200)errors++;
- const [publicJS,expected]=await Promise.all([
-  get('/catalog-compat.js?v=20261027-live12'),
-  readFile(new URL('../diagnostics/production-catalog-compat-20261027-v12.js',import.meta.url),'utf8')
+ const [publicJS,expected,shop,expectedShop]=await Promise.all([
+  get('/catalog-compat.js?v=20261130-live15'),
+  readFile(new URL('../diagnostics/production-catalog-compat-20261130-v15.js',import.meta.url),'utf8'),
+  get('/catalog-ui.js?v=20261130-live15'),
+  readFile(new URL('../web/public/catalog-ui.js',import.meta.url),'utf8')
  ]);
- const match=publicJS.status===200&&sha(publicJS.body)===sha(expected);
- console.log('V12 RAILWAY ASSET '+publicJS.status+' deployed='+sha(publicJS.body)+' expected='+sha(expected)+' exact_match='+match);
- if(!match)errors++;
- for(const flag of ['__cmdHostingRailwayV12','cmdRailwayCssV12','cmdrpRailwayPalworld','cmdCatalogSection']){
-  const ok=publicJS.body.includes(flag);console.log('UI FEATURE '+flag+'='+ok);if(!ok)errors++;
+ for(const [name,actual,wanted] of [['NAVIGATION V15',publicJS,expected],['BOUTIQUE V15',shop,expectedShop]]){
+  const match=actual.status===200&&sha(actual.body)===sha(wanted);
+  console.log(name+' HTTP '+actual.status+' deployed='+sha(actual.body)+' expected='+sha(wanted)+' exact_match='+match);
+  if(!match)errors++;
  }
- for(const flag of ['__cmdHostingRailwayV10','cmdRailwayCssV10','__CMD_HOSTING_RAILWAY_V11__','cmdRailwayCssV11']){
-  const absent=!publicJS.body.includes(flag);console.log('REMOVED V10 '+flag+'='+absent);if(!absent)errors++;
+ for(const [name,ok] of [['menu unique',publicJS.body.includes('__CMD_LIVE_SHOP_V15__')],['ancienne bibliothèque redirigée',publicJS.body.includes("function shop(){page('cmdCatalogSection')}")],['ANOMALIA boutique',shop.body.includes('canonicalShopRecords')],['configuration directe',shop.body.includes('configureFromShop')]]){
+  console.log('UI FEATURE '+name+'='+ok);if(!ok)errors++;
  }
  const catalog=await get('/api/catalog');
  let count=0;try{const j=JSON.parse(catalog.body);count=Array.isArray(j.games)?j.games.length:0}catch{}
  console.log('CATALOGUE '+catalog.status+' games='+count);
  if(catalog.status!==200||count<100)errors++;
  if(errors){console.error('CHECK FAILED: '+errors+' issues — frontend not confirmed live.');process.exitCode=2}
- else console.log('SUCCESS: V12 frontend deployed in actual Railway public asset; 100+ game API listings still available.');
+ else console.log('SUCCESS: V15 navigation and shop assets match actual Railway public site; game API retained.');
 }catch(e){console.error('NETWORK CHECK FAILED: '+e.message);process.exitCode=3}
