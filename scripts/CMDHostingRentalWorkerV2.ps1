@@ -381,7 +381,7 @@ try{
  $diskGB=[math]::Round([double](Get-PSDrive -Name $root.Substring(0,1)).Free/1GB,1)
  Sync-ManagedDayZ $root $steam
  $heart=Api '/v1/agents/heartbeat' @{
-   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.1';serverCount=0}
+   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.2';serverCount=0}
  if(!$heart.heartbeatAccepted){throw 'CMD Hosting cloud did not acknowledge this authorized machine.'}
  $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
  if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
@@ -426,14 +426,20 @@ try{
   $data=Json (Join-Path $folder 'cmdhosting-launch.json')
   $args=@($data.arguments) -join ' '
  }
- $registered=Register-NewRental $folder $canon $serverId $args
+ $registeredArgs=$args
+ if($canon -eq 'dayz'){$registeredArgs='-config=serverDZ.cfg -profiles=profiles -dologs -adminlog -netlog '+$args}
+ $registered=Register-NewRental $folder $canon $serverId $registeredArgs
  Write-Log ('New server registry status: '+$registered)
  if($registered -ne 'new-rental-added-with-backup' -and $registered -ne 'existing-rental-entry-preserved'){
   throw ('Server binaries installed but Dashboard runtime registration failed: '+$registered+'. Check Mods Agent configuration before marking this rental ready.')
  }
  $startup=Start-NewRental $folder $canon $serverId $args
  Write-Log ('New rental startup status: '+$startup)
- $report=Api '/v1/provisioning/agent/report' @{nodeId=[string]$conf.nodeId;jobId=[string]$job.jobId;resultCode='content_prepared';fileVerification=$validation}
+ $runtime=$null
+ if($startup -eq 'process-started-network-unverified'){$runtime=Json (Join-Path $folder 'cmdhosting-runtime-start.json')}
+ $payload=@{nodeId=[string]$conf.nodeId;jobId=[string]$job.jobId;resultCode='content_prepared';fileVerification=$validation}
+ if($runtime){$payload.runtimeVerification=$runtime}
+ $report=Api '/v1/provisioning/agent/report' $payload
  if(!$report.ok){throw 'Cloud did not confirm game/map content preparation.'}
  Write-Log ('Binaries and initial map prepared for '+$canon+'. Server startup and external connectivity not yet verified.')
 }catch{
