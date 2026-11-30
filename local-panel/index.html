@@ -24,7 +24,7 @@
   <label>Tous les jeux du catalogue (ou un nom personnalisé)<input id="lifetimeGameName" list="lifetimeGames" required minlength="2" maxlength="120" placeholder="DayZ PC, ARK, Palworld, FS25…" autocomplete="off"></label>
   <datalist id="lifetimeGames"></datalist>
   <label>Nom de mon serveur<input id="lifetimeServerName" required minlength="2" maxlength="100" placeholder="CMD Mon Serveur"></label>
-  <div class="lifetimeFields"><label>Joueurs demandés<input id="lifetimeSlots" type="number" min="1" max="500" value="100" required></label>
+  <div class="lifetimeFields"><label>Joueurs demandés<input id="lifetimeSlots" type="number" min="4" max="500" step="2" value="4" required></label>
   <label>Carte (facultatif)<input id="lifetimeMap" maxlength="120" placeholder="Namalsk, Astraeos, Everon…"></label></div>
   <button class="primary" type="submit">+ Créer mon serveur</button>
  </form>
@@ -46,7 +46,7 @@
 <span class="eyebrow">SERVEUR DAYZ PC · CHERNARUS</span>
 <h3>Créer mon serveur DayZ</h3>
 <p class="muted">Installation officielle sur ce PC Windows, sans location ni dossier fictif. Le serveur pourra ensuite apparaître automatiquement dans « Mes serveurs ».</p>
-<label>Nombre de slots (1 à 100)<input id="dayzSlots" type="number" min="1" max="100" step="1" value="100" required></label>
+<label>Nombre de slots (4 à 100, par 2)<input id="dayzSlots" type="number" min="4" max="100" step="2" value="4" required></label>
 <label class="confirm"><input type="checkbox" id="dayzTerms"> J'autorise le téléchargement depuis Valve et Bohemia, après avoir accepté leurs conditions.</label>
 <button type="button" id="createDayz" class="primary" disabled>Installer DayZ sur ce PC</button>
 <button type="button" id="checkDayz" class="quiet">Vérifier mon installation</button>
@@ -95,7 +95,7 @@
  <p id="palworldSteamStatus" class="muted" role="status"></p><div id="palworldSteamList" class="serverList"></div>
  </details>
  </section>
- <section id="maps" class="card" hidden><div class="blockTitle"><div><span class="eyebrow">DAYZ PC</span><h2>Carte / mission installée</h2></div></div><p>Seules les missions réellement présentes dans <code>mpmissions</code> sont proposées. Arrête le serveur avant un changement.</p><label>Mission disponible<select id="mapSelect"></select></label><div class="mapActions"><button id="applyMap" class="primary">Appliquer à serverDZ.cfg avec sauvegarde</button><span id="mapCurrent"></span></div><hr><h3>Capacité du serveur</h3><label>Slots (1 à 100)<input id="installedDayzSlots" type="number" min="1" max="100" step="1" value="100"></label><button id="applyDayzSlots" type="button" class="primary">Enregistrer les slots</button><span id="currentDayzSlots"></span></section>
+ <section id="maps" class="card" hidden><div class="blockTitle"><div><span class="eyebrow">DAYZ PC</span><h2>Carte / mission installée</h2></div></div><p>Seules les missions réellement présentes dans <code>mpmissions</code> sont proposées. Arrête le serveur avant un changement.</p><label>Mission disponible<select id="mapSelect"></select></label><div class="mapActions"><button id="applyMap" class="primary">Appliquer à serverDZ.cfg avec sauvegarde</button><span id="mapCurrent"></span></div><hr><h3>Capacité du serveur</h3><label>Slots (4 à 100, par 2)<input id="installedDayzSlots" type="number" min="4" max="100" step="2" value="4"></label><button id="applyDayzSlots" type="button" class="primary">Enregistrer les slots</button><span id="currentDayzSlots"></span></section>
 <section id="editor" class="card" hidden><div class="blockTitle"><div><span class="eyebrow">ÉDITION DE CONFIGURATION</span><h2 id="editingPath">Configuration</h2></div><div class="tools"><button id="downloadEditor" class="quiet">↓ Télécharger</button><button id="closeEditor" class="quiet">Fermer</button></div></div>
 <p class="muted">Arrête ton serveur avant de sauvegarder. Une copie de sauvegarde est créée automatiquement à chaque modification.</p><textarea id="fileEditor" spellcheck="false" aria-label="Contenu du fichier"></textarea>
 <label class="confirm"><input type="checkbox" id="confirmStopped"> Je confirme avoir arrêté ce serveur avant de modifier ses fichiers.</label><button id="saveFile" class="primary">Sauvegarder avec copie de sécurité</button></section>
