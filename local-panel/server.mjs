@@ -287,6 +287,17 @@ async function profileModView(id){
 async function action(req,res,url){
  const route=url.pathname,method=req.method;
  if(route==='/api/status'&&method==='GET')return reply(res,200,{name:'CMD Hosting Fichiers',mode:'local-host',railway:false,defaultRoot:installRoot,bind:listenHost,pcOnline:true,lanEnabled:listenHost==='0.0.0.0',lanAddresses:localNetworkAddresses(),remoteInternetEnabled:false,phoneRequiresSameWifi:true,gameServerInstalledNotImplied:true});
+ if(route==='/api/worker/setup'&&method==='POST'){
+  if(!locallyRequested(req)||process.platform!=='win32')throw bad(403,'Association depuis le PC Windows hôte uniquement.');
+  const data=await jsonBody(req,1024);
+  if(data.confirmed!==true)throw bad(400,'Confirme l’association de ce PC.');
+  const file=path.resolve(HERE,'..','scripts','Setup-CMDHostingWorker.ps1');
+  if(!(await stat(file)).isFile())throw bad(503,'Installateur absent.');
+  const script="Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',('"'+$env:CMD_HOSTING_SETUP_FILE+'"'))";
+  const child=spawn('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{env:{...process.env,CMD_HOSTING_SETUP_FILE:file},windowsHide:true,stdio:'ignore'});
+  await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',code=>code===0?resolve():reject(bad(500,'Impossible d’ouvrir l’installateur Windows.')))});
+  return reply(res,202,{opened:true,pairedVerified:false,note:'Termine l’association dans la fenêtre Windows. Ne partage jamais tes identifiants Steam.'});
+ }
  if(route==='/api/servers'&&method==='GET')return reply(res,200,{servers:await listed(),catalogueNote:'Tous les jeux avec des fichiers sur un hôte peuvent être enregistrés; aucune arborescence fictive.'});
  if(route==='/api/profile/workshop'&&method==='GET')return reply(res,200,await profileModView(url.searchParams.get('id')));
  if(route==='/api/library/maps'&&method==='GET'){
