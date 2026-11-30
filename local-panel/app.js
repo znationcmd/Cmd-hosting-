@@ -398,9 +398,10 @@ async function refreshLifetime(){
       if(!choices.includes(mapId))throw Error('Choisis une carte de la liste.');
      }
     }
+    if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
     if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
     install.disabled=true;
-    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,confirmed:true,publisherTermsAccepted:true})});
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
     notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
    });
    actions.append(install);
