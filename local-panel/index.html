@@ -17,23 +17,24 @@
 </section>
 <div class="layout">
 <aside class="sidebar card"><div class="blockTitle"><h2>Mes serveurs</h2><button id="refresh" class="quiet">↻</button></div>
-<section id="lifetimeServers" class="cmdProfiles lifetimeServers" aria-label="Ma bibliothèque de serveurs permanents">
- <div class="blockTitle"><h3>Mes serveurs · sans expiration</h3><button type="button" id="refreshLifetime" class="quiet">↻</button></div>
- <p class="muted">Crée autant de profils de jeux que nécessaire, même si le serveur dédié n’est pas encore installé. Tes réglages sont conservés sans limite de durée ; un seul serveur peut fonctionner à la fois sur le PC.</p>
+<section id="lifetimeServers" class="cmdProfiles lifetimeServers" aria-label="Louer un serveur">
+ <div class="blockTitle"><h3>Louer un serveur</h3><button type="button" id="refreshLifetime" class="quiet">↻</button></div>
+ <p class="muted">Choisis ton jeu, ta carte et tes slots. Lance ensuite l’installation officielle sur ton PC.</p>
  <form id="createLifetimeForm" class="register lifetimeCreate">
-  <label>Tous les jeux du catalogue (ou un nom personnalisé)<input id="lifetimeGameName" list="lifetimeGames" required minlength="2" maxlength="120" placeholder="DayZ PC, ARK, Palworld, ANOMALIA’Z…" autocomplete="off"></label>
+  <label>1. Choisir le jeu<input id="lifetimeGameName" list="lifetimeGames" required minlength="2" maxlength="120" placeholder="DayZ PC, ARK, Palworld, ANOMALIA’Z…" autocomplete="off"></label>
   <datalist id="lifetimeGames"></datalist>
-  <label>Nom de mon serveur<input id="lifetimeServerName" required minlength="2" maxlength="100" placeholder="CMD Mon Serveur"></label>
-  <div class="lifetimeFields"><label>Joueurs demandés<input id="lifetimeSlots" type="number" min="4" max="500" step="2" value="4" required></label>
-  <label>Carte (facultatif)<input id="lifetimeMap" list="lifetimeMaps" maxlength="120" placeholder="Namalsk, Astraeos, Everon…"><datalist id="lifetimeMaps"></datalist></label></div>
-  <button class="primary" type="submit">+ Créer mon serveur</button>
+  <label>2. Nom du serveur<input id="lifetimeServerName" required minlength="2" maxlength="100" placeholder="CMD Mon Serveur"></label>
+  <div class="lifetimeFields"><label>3. Nombre de slots<input id="lifetimeSlots" type="number" min="4" max="500" step="2" value="4" required></label>
+  <label>4. Carte / monde<input id="lifetimeMap" list="lifetimeMaps" maxlength="120" placeholder="Namalsk, Astraeos, Everon…"><datalist id="lifetimeMaps"></datalist></label></div>
+  <button class="primary" type="submit">Installer mon serveur</button>
  </form>
- <div class="tools lifetimeTools"><button type="button" id="exportLifetime" class="quiet">↓ Sauvegarder la liste de mes serveurs</button></div>
+ <h3>Mes serveurs</h3><div class="tools lifetimeTools"><button type="button" id="exportLifetime" class="quiet">↓ Sauvegarder la liste de mes serveurs</button></div>
  <p id="lifetimeSummary" class="muted" role="status">Aucune limite de durée. Aucun serveur fictivement démarré.</p>
  <div id="lifetimeList" class="serverList"></div>
  <p class="muted">Un profil n’installe pas automatiquement le jeu. Tu peux associer son véritable dossier une fois le serveur officiel installé. Aucun fichier n’est supprimé automatiquement, même lorsque le serveur est arrêté.</p>
 </section>
 <hr>
+<details><summary>Outils avancés et anciens profils</summary>
 <section id="cmdProfiles" class="cmdProfiles" aria-label="Les 5 profils de serveurs CMD">
  <div class="blockTitle"><h3>Mes 5 serveurs CMD</h3><button id="refreshProfiles" class="quiet" type="button">↻</button></div>
  <p class="muted">4 DayZ + 1 ARK Astraeos · 100 slots configurés chacun · un seul démarré à la fois · sans Railway.</p>
@@ -58,6 +59,7 @@
 <label>Nom du serveur<input id="registerName" required placeholder="Mon serveur"></label>
 <label>Dossier réel de l'installation<input id="registerRoot" required placeholder="C:\CMD-Servers\MonServeur\dayz"></label>
 <button type="submit" class="primary">Associer ce dossier</button><small>Le dossier doit déjà exister dans le répertoire autorisé. Aucun téléchargement inventé.</small></form></details>
+</details>
 </aside>
 <div class="content">
 <section id="profileWorkspace" class="card profileWorkspace" hidden>
