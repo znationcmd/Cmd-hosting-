@@ -9,7 +9,8 @@
 param(
  [string]$InstallRoot='',
  [switch]$NoStartPrompt,
- [switch]$StartAfterInstall
+ [switch]$StartAfterInstall,
+ [ValidateRange(1,100)][int]$Slots=100
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -29,7 +30,7 @@ function Confirm-Install {
  $message='Installer DayZ PC (serveur officiel) dans :'+[Environment]::NewLine+$dir+
  [Environment]::NewLine+[Environment]::NewLine+
  'SteamCMD et la mission Chernarus seront telecharges depuis Valve/Bohemia.'+
- [Environment]::NewLine+'Serveur DayZ gratuit, 100 slots pour une nouvelle installation. Aucune suppression des sauvegardes ni des agents.'+
+ [Environment]::NewLine+('Serveur DayZ gratuit, '+$Slots+' slots pour une nouvelle installation. Aucune suppression des sauvegardes ni des agents.')+
  [Environment]::NewLine+'Respecter les licences et conditions des editeurs. Continuer ?'
  Add-Type -AssemblyName System.Windows.Forms
  return [Windows.Forms.MessageBox]::Show($message,'CMD Hosting — Installer DayZ PC',
@@ -131,7 +132,7 @@ try{
 hostname = "CMD Hosting - DayZ PC";
 password = "";
 passwordAdmin = "";
-maxPlayers = 100;
+maxPlayers = __CMD_SLOTS__;
 verifySignatures = 2;
 forceSameBuild = 1;
 disableVoN = 0;
@@ -154,6 +155,7 @@ class Missions
  };
 };
 '@
+ $serverConfig=$serverConfig.Replace('__CMD_SLOTS__',[string]$Slots)
  [IO.File]::WriteAllText($cfg,$serverConfig+[Environment]::NewLine,([Text.UTF8Encoding]::new($false)))
  }else{Say 'serverDZ.cfg existant conserve : aucun ecrasement.'}
  $launch=Join-Path $dir 'Demarrer-DayZ-CMD-Hosting.cmd'
