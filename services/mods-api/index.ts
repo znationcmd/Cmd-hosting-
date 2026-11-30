@@ -256,7 +256,7 @@ const cmdArkAscendedMaps=[
 ["The Island","TheIsland_WP"],["The Center","TheCenter_WP"],
 ["Scorched Earth","ScorchedEarth_WP"],["Aberration","Aberration_WP"],
 ["Extinction","Extinction_WP"],["Ragnarok","Ragnarok_WP"],
-["Valguero","Valguero_WP"],["Genesis: Part 1","Genesis_WP"],
+["Valguero","Valguero_WP"],
 ["Astraeos","Astraeos_WP"],["Lost Colony","LostColony_WP"]
 ].map(([name,launchName])=>({name,launchName,kind:"official"}));
 const cmdArkEvolvedMaps=[
@@ -265,6 +265,36 @@ const cmdArkEvolvedMaps=[
 ["Valguero","Valguero_P"],["Crystal Isles","CrystalIsles"],["Genesis: Part 1","Genesis"],
 ["Genesis: Part 2","Gen2"],["Lost Island","LostIsland"],["Fjordur","Fjordur"]
 ].map(([name,launchName])=>({name,launchName,kind:"official"}));
+// CMD_MAP_CATALOG_V2 — version-specific map discovery, never claims installed files.
+const cmdExtraMaps=[
+ [/^Arma 3$/i,"mission-resource",[["Altis","Altis"],["Stratis","Stratis"],["Tanoa","Tanoa"],["Malden 2035","Malden"],["Livonia","Enoch"]],"steam-workshop","Missions PBO et DLC compatibles nécessaires."],
+ [/^Conan Exiles/i,"version-dependent",[["Enhanced : Exiled Lands + Siptah (monde unifié)","enhanced-unified"],["Legacy : Exiled Lands","ConanSandbox"],["Legacy : Isle of Siptah","DLC_Isle_of_Siptah"]],"steam-workshop","Vérifier la branche : Enhanced fusionne les deux régions."],
+ [/^Farming Simulator 25/i,"savegame-map",[["Riverbend Springs","Riverbend Springs"],["Hutan Pantai","Hutan Pantai"],["Zielonka","Zielonka"],["Kinlaig (Highlands Fishing)","Kinlaig"]],"giants-modhub","Choisir une sauvegarde et installer la carte ModHub compatible."],
+ [/^Palworld$/i,"fixed-world",[["Palpagos","Palpagos"]],null,"Monde unique, choix de sauvegarde."],
+ [/^Satisfactory$/i,"savegame-world",[["Monde officiel","official-world"]],null,"Zones de départ dans le même monde."],
+ [/^Terraria$/i,"generated-world",[["Petit monde","small"],["Monde moyen","medium"],["Grand monde","large"]],null,"Taille, graine ou fichier .wld."],
+ [/^Unturned$/i,"launch-map",[["PEI","PEI"],["Washington","Washington"],["Yukon","Yukon"],["Russia","Russia"],["Germany","Germany"],["Hawaii","Hawaii"],["France","France"]],"steam-workshop","Vérifier les versions et dépendances."],
+ [/^Factorio$/i,"generated-world",[["Nauvis","Nauvis"]],null,"Graine et sauvegarde ; planètes de Space Age dans la même partie."],
+ [/^V Rising$/i,"fixed-world",[["Vardoran","Vardoran"]],null,"Monde et sauvegarde."],
+ [/^Enshrouded$/i,"fixed-world",[["Embervale","Embervale"]],null,"Monde et sauvegarde."],
+ [/^Core Keeper$/i,"generated-world",[],null,"Créer ou importer un monde."],
+ [/^Space Engineers$/i,"savegame-world",[],"steam-workshop","Mondes et scénarios Workshop."],
+ [/^Garry.s Mod/i,"launch-map",[],"steam-workshop","Nom BSP et collection Workshop."],
+ [/^Counter-Strike/i,"map-rotation",[],"steam-workshop","Cartes et rotation selon version."],
+ [/^Squad( 44)?$/i,"scenario-rotation",[],"steam-workshop","Layers et mods."],
+ [/^Insurgency: Sandstorm/i,"scenario-rotation",[],"modio","Scénarios et rotation."],
+ [/^Astroneer$/i,"savegame-world",[],null,"Importer une sauvegarde."],
+ [/^(The Forest|Sons of the Forest)$/i,"savegame-world",[],null,"Choisir une sauvegarde."],
+ [/^ANOMALIA/i,"development-world",[["SKARVIK","SKARVIK"],["DRAZOVIA","DRAZOVIA"],["RACCONIA-VARKOVIA","RACCONIA-VARKOVIA"]],null,"Export serveur Unreal Engine nécessaire."]
+];
+function cmdMapDiscovery(game,provider){
+ const id=String(game.appId??"");
+ if(provider==="bohemia-workshop")return {provider,source:"https://reforger.armaplatform.com/workshop",liveEnumeration:false};
+ if(provider==="curseforge")return {provider,source:"https://www.curseforge.com/ark-survival-ascended/maps",searchEndpoint:"/api/mods/curseforge/search?gameId=83374&q=",liveEnumeration:false,apiKeyRequired:true};
+ if(provider==="giants-modhub")return {provider,source:"https://www.farming-simulator.com/mods.php",liveEnumeration:false};
+ if(/^[1-9][0-9]{0,9}$/.test(id))return {provider:"steam-workshop",source:"https://steamcommunity.com/app/"+id+"/workshop/",searchUrl:"https://steamcommunity.com/workshop/browse/?appid="+id+"&searchtext=",liveEnumeration:false,compatibilityMustBeVerified:true};
+ return {provider:provider||null,source:null,liveEnumeration:false,compatibilityMustBeVerified:true};
+}
 function cmdBlueprintForGame(game){
 const name=String(game.name||"");
 const originalStatus=String(game.status||"review");
@@ -282,7 +312,7 @@ modRequirement:"La carte communautaire doit être téléchargée depuis Steam Wo
 notes:"Noms de carte différents de ceux d'ARK Survival Ascended."};
 modSource="steam-workshop";
 }else if(/^DayZ$/i.test(name)){
-mapControl={mode:"mission-map",choices:[{name:"Chernarus",launchName:"dayzOffline.chernarusplus",kind:"official"},{name:"Livonia",launchName:"dayzOffline.enoch",kind:"official"},{name:"Sakhal (Frostline)",launchName:"dayzOffline.sakhal",kind:"official",dlc:"Frostline"},{name:"Nasdara (Badlands)",launchName:"dayzOffline.nasdara",kind:"official",dlc:"Badlands",minVersion:"1.30"}],
+mapControl={mode:"mission-map",choices:[{name:"Chernarus",launchName:"dayzOffline.chernarusplus",kind:"official"},{name:"Livonia",launchName:"dayzOffline.enoch",kind:"official"},{name:"Sakhal (Frostline)",launchName:"dayzOffline.sakhal",kind:"official",dlc:"Frostline"},{name:"Nasdara (Badlands)",launchName:"dayzOffline.nasdara",kind:"official",dlc:"Badlands",minVersion:"1.30"},{name:"Namalsk",launchName:"regular.namalsk",kind:"community",workshopIds:["2289456201","2289461232"]},{name:"Namalsk Hardcore",launchName:"hardcore.namalsk",kind:"community",workshopIds:["2289456201","2289461232"]},{name:"Deer Isle",launchName:"empty.deerisle",kind:"community",workshopIds:["1602372402"]},{name:"Takistan Plus",launchName:"Offline.TakistanPlus",kind:"community",workshopIds:["2563233742"]},{name:"Lux Redux",launchName:"dayzOffline.Lux",kind:"community",workshopIds:["3371742728"]}],
 customAllowed:true,customSyntax:"^[A-Za-z0-9_.-]{2,120}$",
 modRequirement:"Installer le terrain Workshop, la mission et leurs dépendances sur PC; ne jamais réutiliser les mods PC sur console.",
 notes:"Pour Nasdara, mettre à jour le serveur DayZ en 1.30+, sauvegarder les mondes, puis sélectionner template=dayzOffline.nasdara dans serverDZ.cfg. Nasdara est une carte officielle Badlands (pas un mod Steam Workshop). Les joueurs doivent disposer de l’extension appropriée. Les sauvegardes et réglages sont séparés par mission."};
@@ -294,7 +324,7 @@ modRequirement:"Un scénario Workshop et son identifiant de ressource valide son
 notes:"Sélectionner le SCÉNARIO/ID de ressource Enfusion; le nom de la carte ne suffit pas à lancer un serveur."};
 modSource="bohemia-workshop";
 }else if(/^7 Days to Die$/i.test(name)){
-mapControl={mode:"world-name",choices:[{name:"Navezgane",launchName:"Navezgane",kind:"official"}],
+mapControl={mode:"world-name",choices:[{name:"Navezgane",launchName:"Navezgane",kind:"official"},{name:"Monde aléatoire (RWG)",launchName:"RWG",kind:"generated"}],
 customAllowed:true,customSyntax:"^[A-Za-z0-9_ -]{1,90}$",modRequirement:null,
 notes:"La carte ou le monde doit exister sur le serveur; les mondes générés sont version-dépendants."};
 }else if(/^Minecraft: (Java|Bedrock) Edition$/i.test(name)){
@@ -312,6 +342,13 @@ modSource="steam-workshop";
 }else if(/^Valheim$/i.test(name)){
 mapControl={mode:"world-name",choices:[],customAllowed:true,customSyntax:"^[A-Za-z0-9_ -]{1,100}$",modRequirement:null,notes:"Nom du monde Valheim à fournir au lancement; sauvegarde obligatoire avant modification."};
 }
+if(mapControl.mode==="none"){
+ const extra=cmdExtraMaps.find(x=>x[0].test(name));
+ if(extra){
+  mapControl={mode:extra[1],choices:extra[2].map(([name,launchName])=>({name,launchName,kind:"display-only"})),customAllowed:!["fixed-world","development-world"].includes(extra[1]),customSyntax:null,notes:extra[4],modRequirement:null};
+  modSource=extra[3];
+ }else mapControl={mode:"unverified",choices:[],customAllowed:false,notes:"Aucune carte serveur confirmée ; consulter les sources du jeu."};
+}
 return {
 catalogId:game.id,catalogKey:game.key,gameName:name,steamAppId:game.appId??null,
 visual:{imageUrl:(typeof game.cover==="string"&&/^https:\/\/shared\.fastly\.steamstatic\.com\/store_item_assets\/steam\/apps\/[0-9]+\/header\.jpg$/i.test(game.cover))?game.cover:null,uniqueThemeKey:"game-"+game.id},
@@ -324,7 +361,7 @@ dedicatedServerSupport:originalStatus==="dedicated"?"listed-needs-verification":
 requirements:["Machine compatible et agent raccordé","Serveur dédié légalement disponible","Exécutable et fichiers existants contrôlés"],
 configFiles:files.map(relativePath=>({relativePath,activateWhenPresent:true,autoCreate:false,protectExisting:true})),
 fileDiscovery:{enabled:true,readOnlyUntilPathVerified:true,root:"server-install-directory",wildcardsAccepted:true},
-mapSelection:mapControl,modProvider:modSource,
+mapSelection:{...mapControl,discovery:cmdMapDiscovery(game,modSource),inventoryComplete:false,installationVerified:false},modProvider:modSource,
 note:"Préconfiguré pour une future machine; aucun serveur n'est installé ni activé par cette fiche."
 };
 }
