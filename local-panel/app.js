@@ -189,7 +189,7 @@ async function refreshMaps(){
   select.disabled=false;$('applyMap').disabled=false;if(r.maps.some(m=>m.id===r.active))select.value=r.active;
  }
  $('mapCurrent').textContent='Actuellement : '+(r.active||'inconnue');
- try{const capacity=await api('/api/slots?id='+encodeURIComponent(current.id));$('installedDayzSlots').value=capacity.slots??100;$('currentDayzSlots').textContent='Slots actuels : '+(capacity.slots??'non définis');$('applyDayzSlots').disabled=false;}catch(e){$('applyDayzSlots').disabled=true;$('currentDayzSlots').textContent=e.message;}
+ try{const capacity=await api('/api/slots?id='+encodeURIComponent(current.id));$('installedDayzSlots').value=capacity.slots??4;$('currentDayzSlots').textContent='Slots actuels : '+(capacity.slots??'non définis');$('applyDayzSlots').disabled=false;}catch(e){$('applyDayzSlots').disabled=true;$('currentDayzSlots').textContent=e.message;}
 }
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();safe(async()=>{
  token=$('token').value.trim();await api('/api/servers');$('token').value='';
@@ -231,7 +231,7 @@ $('checkDayz').onclick=()=>safe(async()=>{await refreshDayzInstall();await refre
 $('createDayz').onclick=()=>safe(async()=>{
  if(!$('dayzTerms').checked)throw Error('Accepte d’abord les conditions des éditeurs.');
  const slots=Number($('dayzSlots').value);
- if(!Number.isInteger(slots)||slots<1||slots>100)throw Error('Choisis un nombre entier de slots entre 1 et 100.');
+ if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw Error('Choisis 4, 6, 8, 10… jusqu’à 100 slots.');
  if(!confirm('Installer le vrai serveur DayZ PC gratuit avec '+slots+' slots sur CET ordinateur ? Confirme aussi dans la fenêtre Windows.'))return;
  $('createDayz').disabled=true;
  const result=await api('/api/install/dayz',{method:'POST',headers:{'content-type':'application/json'},
@@ -297,9 +297,18 @@ async function refreshProfiles(){
 
 let lifetimeCatalogue=[];
 let lifetimeCache=[];
+function updateCatalogueSlots(){
+ const game=lifetimeCatalogue.find(g=>g.name.toLowerCase()===$('lifetimeGameName').value.trim().toLowerCase());
+ const field=$('lifetimeSlots');
+ const limit=game?.compatibility?.maxSlots??(game?.key==='dayz'?100:500);
+ field.max=String(limit);
+ if(Number(field.value)>limit)field.value=String(limit-limit%2);
+}
+$('lifetimeGameName').addEventListener('input',updateCatalogueSlots);
 async function loadLifetimeCatalogue(){
  const result=await api('/api/library/catalogue');
  lifetimeCatalogue=result.suggestions||[];
+ updateCatalogueSlots();
  const datalist=$('lifetimeGames');datalist.replaceChildren();
  for(const g of lifetimeCatalogue){
   const option=document.createElement('option');
@@ -332,7 +341,7 @@ async function refreshLifetime(){
   edit.type='button';
   edit.onclick=()=>safe(async()=>{
    const name=prompt('Nom du serveur',item.name);if(name===null)return;
-   const slots=prompt('Nombre de joueurs (1 à 500)',String(item.slots));if(slots===null)return;
+   const slots=prompt('Nombre de joueurs (4, 6, 8… selon le jeu, maximum 500)',String(item.slots));if(slots===null)return;
    const map=prompt('Carte / monde (facultatif)',item.map||'');if(map===null)return;
    await api('/api/library/profiles',{method:'PATCH',headers:{'content-type':'application/json'},
     body:JSON.stringify({id:item.id,name,slots:Number(slots),map})});
@@ -385,6 +394,7 @@ $('createLifetimeForm').addEventListener('submit',event=>{
   const guess=lifetimeCatalogue.find(g=>g.name.toLowerCase()===gameName.toLowerCase());
   const name=$('lifetimeServerName').value.trim();
   const slots=Number($('lifetimeSlots').value);
+  if(!Number.isInteger(slots)||slots<4||slots>500||slots%2!==0)throw Error('Choisis un nombre pair de slots à partir de 4.');
   const map=$('lifetimeMap').value.trim();
   const result=await api('/api/library/profiles',{
    method:'POST',headers:{'content-type':'application/json'},
@@ -425,7 +435,7 @@ $('saveFile').onclick=()=>safe(async()=>{
 });
 $('applyDayzSlots').onclick=()=>safe(async()=>{
  const slots=Number($('installedDayzSlots').value);
- if(!Number.isInteger(slots)||slots<1||slots>100)throw Error('Choisis entre 1 et 100 slots.');
+ if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw Error('Choisis 4, 6, 8, 10… jusqu’à 100 slots.');
  if(!confirm('Serveur arrêté ? Enregistrer '+slots+' slots avec sauvegarde de serverDZ.cfg ?'))return;
  await api('/api/slots?id='+encodeURIComponent(current.id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({slots,confirmStopped:true})});
  notice('Slots enregistrés. Redémarre le serveur pour appliquer.');await refreshMaps();
