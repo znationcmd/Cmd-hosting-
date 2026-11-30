@@ -451,6 +451,15 @@ try{
   $terrainIds=@{namalsk=@('2289456201','2289461232');'namalsk-hardcore'=@('2289456201','2289461232');deerisle=@('1559212036','1602372402');'takistan-plus'=@('1559212036','2545327648','2563233742');'lux-redux'=@('1559212036','2545327648','3371742728')}
   if($terrainIds.ContainsKey($mapId)){$ids=@(@($terrainIds[$mapId])+@($ids)|Select-Object -Unique)}
  }
+ if($canon -eq 'dayz'){
+  if($mapId -in @('chernarusplus','livonia','sakhal','nasdara')){
+   $official=Download-Official 'Install-CMDOfficialDayZMission.ps1' ($cloud+'/downloads/dayz-official-mission.ps1') 'official Bohemia mission files'
+   & $official -ServerRoot $folder -MapId $mapId -Slots $slots
+  }elseif(!(Test-Path -LiteralPath (Join-Path $folder 'serverDZ.cfg'))){
+   $body=@('hostname = "CMD Hosting";','password = "";',('maxPlayers = '+$slots+';'),'verifySignatures = 2;','steamQueryPort = 27016;','class Missions { class DayZ { template = "dayzOffline.chernarusplus"; }; };') -join [Environment]::NewLine
+   [IO.File]::WriteAllText((Join-Path $folder 'serverDZ.cfg'),$body,([Text.UTF8Encoding]::new($false)))
+  }
+ }
  $terrainArgs=''
  if($canon -eq 'dayz' -and $mapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
   $steamUser=Get-WorkshopUser
