@@ -35,10 +35,10 @@ $maps=@{
  dayz=@{chernarusplus='dayzOffline.chernarusplus';livonia='dayzOffline.enoch';sakhal='dayzOffline.sakhal';nasdara='dayzOffline.nasdara';namalsk='regular.namalsk';'namalsk-hardcore'='hardcore.namalsk';deerisle='empty.deerisle';'takistan-plus'='Offline.TakistanPlus';'lux-redux'='dayzOffline.Lux'}
  'ark-asa'=@{'the-island'='TheIsland_WP';'the-center'='TheCenter_WP';'scorched-earth'='ScorchedEarth_WP';
   aberration='Aberration_WP';extinction='Extinction_WP';ragnarok='Ragnarok_WP';
-  valguero='Valguero_WP';'genesis-part-1'='Genesis_WP';astraeos='Astraeos_WP';'lost-colony'='LostColony_WP'}
+  valguero='Valguero_WP';astraeos='Astraeos_WP';'lost-colony'='LostColony_WP'}
  'arma-reforger'=@{'everon-conflict'='{ECC61978EDCC2B5A}Missions/23_Campaign.conf';
   'everon-gm'='{59AD59368755F41A}Missions/21_GM_Eden.conf';
-  'arland-gm'='{2BBBE828037C6F4B}Missions/22_GM_Arland.conf'}
+  'arland-gm'='{2BBBE828037C6F4B}Missions/22_GM_Arland.conf';'kolguyev-gm'='{F45C6C15D31252E6}Missions/27_GM_Cain.conf';'everon-north-conflict'='{C700DB41F0C546E1}Missions/23_Campaign_NorthCentral.conf'}
  '7dtd'=@{navezgane='Navezgane';'random-world'='RWG'}
  palworld=@{'existing-world'='existing-world'}
 }
