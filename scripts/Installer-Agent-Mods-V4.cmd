@@ -6,7 +6,7 @@ set "UPDATER=%TEMP%\CMD-Hosting-Update-Agent-V4.ps1"
 echo CMD Hosting - mise a jour sans supprimer les serveurs
 echo.
 echo Telechargement de l'outil de mise a jour officiel...
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 40 -Uri 'https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/77771cea969189d9ed3b4fd20b9df988c9703885/scripts/Update-CMDModsAgentV4.ps1' -OutFile '%UPDATER%'; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 40 -Uri 'https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/9c878768b0882a2a358e9f4cefbb0f433052d4aa/scripts/Update-CMDModsAgentV4.ps1' -OutFile '%UPDATER%'; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
 if errorlevel 1 (
  echo Telechargement impossible. Aucune modification appliquee.
  pause
