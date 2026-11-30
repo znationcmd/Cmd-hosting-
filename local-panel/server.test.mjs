@@ -90,6 +90,23 @@ test('DayZ map lists only installed missions and modifies existing serverDZ.cfg,
  assert.equal(res.status,200);assert.equal(res.data.restartRequired,true);
  assert.match(await readFile(join(dayz,'serverDZ.cfg'),'utf8'),/dayzOffline.chernarusplus/);
 });
+test('DayZ player slots are selectable and update real configuration safely',async()=>{
+ const dz=(await call('/api/servers')).data.servers.find(v=>v.game==='dayz');
+ const route='/api/slots?id='+id(dz.id);
+ const post=(slots,confirmStopped=true,auth=token)=>call(route,{method:'POST',auth,headers:{'content-type':'application/json'},body:JSON.stringify({slots,confirmStopped})});
+ assert.equal((await post(25,true,'')).status,401);
+ assert.equal((await post(0)).status,400);
+ assert.equal((await post(101)).status,400);
+ assert.equal((await post(25,false)).status,409);
+ for(const slots of [10,37,100,60]){
+  const r=await post(slots);assert.equal(r.status,200);assert.equal(r.data.slots,slots);assert.equal(r.data.restartRequired,true);
+  const cfg=await readFile(join(dayz,'serverDZ.cfg'),'utf8');
+  assert.match(cfg,new RegExp('maxPlayers\\s*=\\s*'+slots+';'));
+  assert.equal([...cfg.matchAll(/maxPlayers\s*=/gi)].length,1);
+  assert.match(cfg,/dayzOffline.chernarusplus/);
+  assert.equal((await call(route)).data.slots,slots);
+ }
+});
 test('register arbitrary catalogue game only with existing directory inside authorized install root',async()=>{
  const custom=join(root,'custom','custom-rpg');
  let r=await call('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'Mon jeu non catalogue',game:'my-future-game',root:custom})});
