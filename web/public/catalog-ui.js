@@ -19,7 +19,7 @@ styles.textContent=[
 '.cmd-shop-pending{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #426078;background:#162636;border-radius:9px;color:#b6d7ef;white-space:nowrap;font-size:12px;font-weight:700}',
 '.cmd-shop-dot{width:8px;height:8px;border-radius:50%;background:#fbbf70;box-shadow:0 0 0 4px #fbbf7019}',
 '.cmd-shop-feature{height:258px;position:relative;overflow:hidden;border-radius:15px;border:1px solid #34485d;background:radial-gradient(circle at 78% 20%,#254c65 0%,transparent 54%),linear-gradient(130deg,#132339,#101b2b 72%);margin-bottom:26px}',
-'.cmd-shop-feature-cover{position:absolute;inset:-35% -8% -40% 42%;opacity:.4;background:linear-gradient(90deg,#142538,transparent 65%),url(/anomalia-promo-preview.jpg) center/cover no-repeat;transform:rotate(-8deg);animation:cmdShopFloat 11s ease-in-out infinite alternate;filter:saturate(1.2)}',
+'.cmd-shop-feature-cover{position:absolute;inset:-35% -8% -40% 42%;opacity:.4;background:linear-gradient(90deg,#142538,transparent 65%),url(https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/main/web/public/anomalia-promo-preview.jpg) center/cover no-repeat;transform:rotate(-8deg);animation:cmdShopFloat 11s ease-in-out infinite alternate;filter:saturate(1.2)}',
 '.cmd-shop-feature-content{position:relative;z-index:1;max-width:560px;padding:30px 34px}',
 '.cmd-shop-chip{font-size:10px;border:1px solid #499bc7;color:#7fdaff;padding:6px 9px;border-radius:5px;letter-spacing:.13em;font-weight:800}',
 '.cmd-shop-feature h3{color:#fff;font-size:clamp(24px,3.4vw,38px);letter-spacing:-.04em;line-height:1.1;margin:13px 0 8px}',
@@ -169,7 +169,7 @@ function canonicalShopRecords(input){
  const list=Array.isArray(input)?input:[];
  const isAnomalia=g=>/anomalia/i.test([g?.id,g?.key,g?.name].join(' '));
  const old=list.find(isAnomalia)||{};
- const studio={...old,id:'anomalia-cmd',key:'anomalia',name:'ANOMALIA’Z PRIGIMALIA',genre:'Survie · Zombies · Dinosaures · RP/PVP/PVE',platforms:['pc'],status:'review',cover:old.cover||'/anomalia-promo-preview.jpg',storeUrl:'https://github.com/znationcmd/ANOMALIA-PRIMEVAL-OUTBOUNDUN'};
+ const studio={...old,id:'anomalia-cmd',key:'anomalia',name:'ANOMALIA’Z PRIGIMALIA',genre:'Survie · Zombies · Dinosaures · RP/PVP/PVE',platforms:['pc'],status:'review',cover:'https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/main/web/public/anomalia-promo-preview.jpg',storeUrl:'https://github.com/znationcmd/ANOMALIA-PRIMEVAL-OUTBOUNDUN'};
  return [studio,...list.filter(g=>g&&!isAnomalia(g)).sort((a,b)=>a.name.localeCompare(b.name,'fr'))];
 }
 fetch('/api/catalog',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Catalogue indisponible');return r.json()}).then(d=>{records=canonicalShopRecords(d.games);render()}).catch(()=>{records=canonicalShopRecords([]);render();const note=document.createElement('p');note.className='cmd-shop-empty';note.textContent='Les autres jeux sont momentanément indisponibles. Actualise la page.';grid.append(note)});
