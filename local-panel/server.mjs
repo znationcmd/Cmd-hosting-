@@ -34,8 +34,8 @@ const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
  dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux']},
- 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','genesis-part-1','astraeos','lost-colony']},
- 'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm']},
+ 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','genesis-part-1','astraeos','lost-colony','community']},
+ 'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm','community']},
  '7dtd':{auto:true,maps:['navezgane','random-world']},
  palworld:{auto:true,maps:['existing-world']},
  'ark-ase':{auto:false,maps:[]},'arma-3':{auto:false,maps:[]},
@@ -332,6 +332,16 @@ async function action(req,res,url){
   try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
   if(spec.auto)args.push('-MapId',mapId,'-Start');
+  const modIds=Array.isArray(data.modIds)?[...new Set(data.modIds)]:[];
+  const validMod=profile.gameKey==='arma-reforger'?/^[0-9a-f]{16}$/i:profile.gameKey==='ark-asa'?/^[1-9]\d{0,12}$/:null;
+  if(modIds.length>100||modIds.some(id=>typeof id!=='string'||!validMod||!validMod.test(id)))throw bad(400,'Identifiants de mods non valides pour ce jeu.');
+  if(modIds.length)args.push('-ModIdList',modIds.join(','));
+  if(mapId==='community'){
+   const v=String(data.customMapValue||'');
+   const valid=profile.gameKey==='arma-reforger'?/^\{[a-f0-9]{16}\}Missions\/[a-z0-9_./ -]+\.conf$/i:/^[a-z0-9_]{2,100}$/i;
+   if(!modIds.length||!valid.test(v)||v.includes('..'))throw bad(400,'Nom de lancement et IDs des mods requis.');
+   args.push('-CustomMapValue',v);
+  }
   if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)){
    if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
    args.push('-PublisherEntitlementApproved');
