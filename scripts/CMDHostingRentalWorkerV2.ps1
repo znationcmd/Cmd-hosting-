@@ -155,7 +155,7 @@ function Register-NewRental([string]$root,[string]$game,[string]$serverId,[strin
 # Start only newly provisioned, isolated Windows game servers.
 # Process liveness is not proof of internet connectivity or player joinability.
 function Start-NewRental([string]$root,[string]$game,[string]$serverId,[string]$arguments){
- $exeRelative=@{dayz='DayZServer_x64.exe';'ark-asa'='ShooterGame\Binaries\Win64\ArkAscendedServer.exe'}[$game]
+ $exeRelative=@{dayz='DayZServer_x64.exe';'ark-asa'='ShooterGame\Binaries\Win64\ArkAscendedServer.exe';'arma-reforger'='ArmaReforgerServer.exe';'7dtd'='7DaysToDieServer.exe';palworld='PalServer.exe'}[$game]
  if(!$exeRelative){return 'startup-not-supported-for-game'}
  $exe=[IO.Path]::GetFullPath((Join-Path $root $exeRelative))
  $dir=[IO.Path]::GetFullPath($root).TrimEnd('\')
@@ -171,8 +171,11 @@ function Start-NewRental([string]$root,[string]$game,[string]$serverId,[string]$
   if($launch.gameKey -cne 'ark-asa' -or $launch.publisherDownloadPending -eq $true){throw 'ARK map/mod content pending publisher download; startup deferred.'}
   $arguments=@($launch.arguments) -join ' '
  }
- $existing=@(Get-CimInstance Win32_Process -Filter ("name='"+[IO.Path]::GetFileName($exe)+"'") -ErrorAction Stop | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.Equals($exe,[StringComparison]::OrdinalIgnoreCase)})
- if($existing.Count){throw 'This rental executable is already running; refusing duplicate startup.'}
+ if($game -eq 'arma-reforger'){$arguments='-config config.json -profile profiles -maxFPS 60'}
+ if($game -eq '7dtd'){$arguments='-configfile=cmdhosting-serverconfig.xml -dedicated -batchmode -nographics'}
+ if($game -eq 'palworld'){$launch=Json (Join-Path $dir 'cmdhosting-launch.json');$arguments=@($launch.arguments) -join ' '}
+ $existing=@(Get-Process -Name @('DayZServer_x64','ArkAscendedServer','ShooterGameServer','ArmaReforgerServer','arma3server_x64','7DaysToDieServer','PalServer','PalServer-Win64-Shipping','FactoryServer') -ErrorAction SilentlyContinue)
+ if($existing.Count){throw 'A dedicated server already runs on this PC. Stop it before launching another.'}
  $proc=Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $dir -PassThru -ErrorAction Stop
  Start-Sleep -Seconds 8
  $proc.Refresh()
@@ -398,13 +401,14 @@ try{
  $diskGB=[math]::Round([double](Get-PSDrive -Name $root.Substring(0,1)).Free/1GB,1)
  Sync-ManagedDayZ $root $steam
  $heart=Api '/v1/agents/heartbeat' @{
-   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.2';serverCount=0}
+   agentId=[string]$conf.agentId;role='host';version='rental-worker-v2.3';serverCount=0}
  if(!$heart.heartbeatAccepted){throw 'CMD Hosting cloud did not acknowledge this authorized machine.'}
+ if(@(Get-Process -Name @('DayZServer_x64','ArkAscendedServer','ShooterGameServer','ArmaReforgerServer','arma3server_x64','7DaysToDieServer','PalServer','PalServer-Win64-Shipping','FactoryServer') -ErrorAction SilentlyContinue).Count){Write-Log 'A dedicated game is active; next install deferred to protect players and ports.';exit 0}
  $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
  if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
  if(!$reply.PSObject.Properties['job'] -or !$reply.job){Write-Log 'No authorized paid rental work available.';exit 0}
  $job=$reply.job
- $names=@{dayz='DayZ';'ark-asa'='ARK Ascended';'ark-survival-ascended'='ARK Ascended';'arma-reforger'='Arma Reforger';'7dtd'='7 Days to Die'}
+ $names=@{dayz='DayZ';'ark-asa'='ARK Ascended';'ark-survival-ascended'='ARK Ascended';'arma-reforger'='Arma Reforger';'7dtd'='7 Days to Die';palworld='Palworld'}
  $key=[string]$job.gameKey
  if(!$names.ContainsKey($key)){throw 'Game not allowed on Windows rental worker.'}
  if($job.platform -notin @('pc','crossplay') -or [string]$job.action -ne 'install_steamcmd_in_isolated_rental_directory'){throw 'Invalid job platform or command.'}
@@ -414,7 +418,7 @@ try{
  if($slots -lt 1 -or $slots -gt 200){throw 'Invalid rental slot count.'}
  if($ramGB -lt [double]$job.minimumRamGB){throw 'Not enough RAM for this game. Future dedicated server required.'}
  if($diskGB -lt [double]$job.minimumFreeGB){throw 'Not enough disk space for this game.'}
- $slug=@{dayz='dayz';'ark-asa'='ark-asa';'ark-survival-ascended'='ark-asa';'arma-reforger'='arma-reforger';'7dtd'='7dtd'}[$key]
+ $slug=@{dayz='dayz';'ark-asa'='ark-asa';'ark-survival-ascended'='ark-asa';'arma-reforger'='arma-reforger';'7dtd'='7dtd';palworld='palworld'}[$key]
  $folder=Join-Path (Join-Path $root $serverId) $slug
  if((Test-Path -LiteralPath $folder) -and @(Get-ChildItem -LiteralPath $folder -Force).Count){throw 'Files already present; refusing to overwrite a rental.'}
  $installScript=Download-Official 'Install-CMDGameServer.ps1' ($cloud+'/downloads/game-installer.ps1') 'AcceptPublisherTerms'
@@ -434,7 +438,7 @@ try{
  if(!$mapId){throw 'Cloud returned no validated game map.'}
  $ids=@($job.modIds|Where-Object {$_})
  $approved=($job.publisherEntitlementApproved -eq $true)
- & $contentScript -GameKey $canon -ServerId $serverId -ServerRoot $folder -MapId $mapId -ModIds $ids -Slots $slots -Apply -PublisherEntitlementApproved:$approved
+ & $contentScript -GameKey $canon -ServerId $serverId -ServerRoot $folder -MapId $mapId -ModIds $ids -Slots $slots -Platform ([string]$job.platform) -Apply -PublisherEntitlementApproved:$approved
  $initial=Json (Join-Path $folder '.cmdhosting-initial-install.json')
  if($initial.contentPrepared -ne $true){throw 'Map content was not prepared.'}
  $args=''
@@ -445,6 +449,9 @@ try{
  }
  $registeredArgs=$args
  if($canon -eq 'dayz'){$registeredArgs='-config=serverDZ.cfg -profiles=profiles -dologs -adminlog -netlog '+$args}
+ if($canon -eq 'arma-reforger'){$registeredArgs='-config config.json -profile profiles -maxFPS 60'}
+ if($canon -eq '7dtd'){$registeredArgs='-configfile=cmdhosting-serverconfig.xml -dedicated -batchmode -nographics'}
+ if($canon -eq 'palworld'){$launch=Json (Join-Path $folder 'cmdhosting-launch.json');$registeredArgs=@($launch.arguments) -join ' '}
  $registered=Register-NewRental $folder $canon $serverId $registeredArgs
  Write-Log ('New server registry status: '+$registered)
  if($registered -ne 'new-rental-added-with-backup' -and $registered -ne 'existing-rental-entry-preserved'){
