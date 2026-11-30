@@ -30,6 +30,17 @@ const listenHost=process.env.CMD_FILES_LISTEN_HOST||'127.0.0.1';
 const port=Number(process.env.CMD_FILES_PORT||8788);
 const DAYZ_SCRIPT=path.resolve(HERE,'..','scripts','Installer-DayZ-PC-1-clic.ps1');
 let dayzSetup={state:'idle',startedAt:null,finishedAt:null,exitCode:null};
+const localInstallJobs=new Map();
+const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
+const localInstallGames=Object.freeze({
+ dayz:{auto:true,maps:['chernarusplus','livonia']},
+ 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero']},
+ 'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm']},
+ '7dtd':{auto:true,maps:['navezgane','random-world']},
+ palworld:{auto:true,maps:['existing-world']},
+ 'ark-ase':{auto:false,maps:[]},'arma-3':{auto:false,maps:[]},
+ satisfactory:{auto:false,maps:[]},'conan-exiles':{auto:false,maps:[]}
+});
 const profileSessions=new Map();
 const profileManagerPaths=new Map([
  ['dayz',path.resolve(HERE,'..','dayz-worlds','manager.mjs')],
@@ -283,7 +294,8 @@ async function action(req,res,url){
  if(route==='/api/library/profiles'&&method==='GET'){
   const saved=await lifetime.rentalView(),available=await listed();
   return reply(res,200,{profiles:saved.map(p=>({...p,linkedFilesAvailable:available.some(x=>x.id===p.id),
-   gameInstalledVerified:available.some(x=>x.id===p.id&&x.installed),runningVerified:false})),
+   gameInstalledVerified:available.some(x=>x.id===p.id&&x.installed),runningVerified:false,
+   installer:localInstallGames[p.gameKey]||null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:locallyRequested(req)&&process.platform==='win32'})),
    oneGameRunningAtATime:true,autoDelete:false,expiryDays:null,
    rentalPeriodsDays:[3,30,90,365],rentalExpiryAction:'suspend-without-deletion',dataRetention:'until-owner-explicit-deletion',billingConnected:false,
    serverCreatedDoesNotMeanInstalled:true});
@@ -299,6 +311,40 @@ async function action(req,res,url){
   if(!validId(data.id))throw bad(400,'Identifiant de profil invalide.');
   const updated=await lifetime.modify(data.id,data);
   return reply(res,200,{updated:true,profile:updated});
+ }
+ if(route==='/api/library/profiles/install'&&method==='POST'){
+  if(!locallyRequested(req)||process.platform!=='win32')throw bad(403,'Installation autorisée depuis le PC Windows hôte uniquement.');
+  const data=await jsonBody(req,2048);
+  if(!validId(data.id)||data.confirmed!==true||data.publisherTermsAccepted!==true)throw bad(400,'Confirme le téléchargement et les conditions éditeurs.');
+  const profile=(await lifetime.list()).find(p=>p.id===data.id);
+  if(!profile)throw bad(404,'Profil inconnu.');
+  const spec=localInstallGames[profile.gameKey];
+  if(!spec)throw bad(422,'Installateur officiel non intégré pour ce jeu.');
+  if(profile.directory)throw bad(409,'Dossier déjà associé : ne pas réinstaller.');
+  if(!Number.isInteger(profile.slots)||profile.slots<4||profile.slots>100||profile.slots%2)throw bad(400,'Choisis 4 à 100 slots, de deux en deux.');
+  if(!['pc','crossplay'].includes(profile.platform))throw bad(422,'Fournisseur console agréé requis.');
+  if(profile.gameKey==='7dtd'&&profile.platform==='crossplay'&&profile.slots>8)throw bad(422,'7DTD crossplay : maximum 8 slots.');
+  const mapId=String(data.mapId||spec.maps[0]||'');
+  if(spec.auto&&!spec.maps.includes(mapId))throw bad(422,'Sélectionne une carte officiellement intégrée.');
+  if([...localInstallJobs.values()].some(j=>j.state==='installation')||activeSession()||gameProcessesRunning())throw bad(409,'Un serveur ou une installation est déjà actif.');
+  if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent.');
+  const directory=path.join(installRoot,profile.id,profile.gameKey);
+  try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
+  localInstallJobs.set(profile.id,{state:'installation',at:new Date().toISOString()});
+  const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
+  if(spec.auto)args.push('-MapId',mapId,'-Start');
+  const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:'inherit'});
+  child.once('error',e=>localInstallJobs.set(profile.id,{state:'erreur',error:e.code||'spawn failed'}));
+  child.once('exit',async code=>{
+   try{
+    if(code!==0)throw Error('Installation interrompue (code '+code+').');
+    const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
+    if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');
+    await lifetime.link(profile.id,directory);
+    localInstallJobs.set(profile.id,{state:spec.auto?'processus démarré selon le rapport local':'fichiers installés ; configuration requise',networkVerified:false});
+   }catch(e){localInstallJobs.set(profile.id,{state:'erreur',error:e.message});}
+  });
+  return reply(res,202,{requested:true,state:'installation',autoStart:spec.auto,networkVerified:false});
  }
  if(route==='/api/library/profiles/rental'&&method==='POST'){
   const data=await jsonBody(req,2048);
