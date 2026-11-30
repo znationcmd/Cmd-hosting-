@@ -115,6 +115,7 @@ function One-Time-Pair(){
  $response=Invoke-RestMethod -Uri ($cloud+'/v1/agents/enroll/claim') -Method Post -ContentType 'application/json' -Body (@{agentId=$id;code=$code}|ConvertTo-Json -Compress) -TimeoutSec 40
  $code=$null
  if(!$response.ok -or !$response.machineToken){throw 'Cloud pairing refused.'}
+ if($response.PSObject.Properties['authorizedNodeId'] -and $response.authorizedNodeId){$script:pairedBetaNode=[string]$response.authorizedNodeId}
  $sec=ConvertTo-SecureString -String ([string]$response.machineToken) -AsPlainText -Force
  ConvertFrom-SecureString -SecureString $sec|Set-Content -LiteralPath $secretFile -Encoding UTF8
  Write-Log 'Secure machine pairing completed; installation permission remains under owner control.'
@@ -356,6 +357,7 @@ if($Install){
  One-Time-Pair
  $id=New-AgentId
  $node=Existing-Node
+ if(Get-Variable -Name pairedBetaNode -Scope Script -ErrorAction SilentlyContinue){$node=$script:pairedBetaNode}
  if(!$node){$node=$id}
  $local=@{agentId=$id;nodeId=$node;installRoot=$root;steamCmdPath=$steam;
   ownerPublisherTermsApproved=$false;contentVersion='2.0'}
