@@ -2861,357 +2861,296 @@
       {
         "name": "SKARVIK",
         "kind": "development-first",
-        "areaKm2": 2304,
         "availabilityVerified": false
       },
       {
         "name": "DRAZOVIA",
         "kind": "development-first",
-        "areaKm2": 2304,
         "availabilityVerified": false
       },
       {
         "name": "CHERNASKALUXRIA",
         "kind": "announced",
-        "areaKm2": 10000,
-        "availabilityVerified": false,
-        "landKm2": 6750,
-        "waterKm2": 3250
+        "availabilityVerified": false
       },
       {
         "name": "KOLCHIEM ORIGINS",
         "kind": "announced",
-        "areaKm2": 2304,
         "availabilityVerified": false
       },
       {
         "name": "KARSKOV",
         "kind": "announced",
-        "areaKm2": 900,
         "availabilityVerified": false
       },
       {
         "name": "VORGRAD",
         "kind": "announced",
-        "areaKm2": 900,
         "availabilityVerified": false
       },
       {
         "name": "F.A.L.C",
         "kind": "announced",
-        "areaKm2": 704,
         "availabilityVerified": false
       },
       {
         "name": "NEMORIS",
         "kind": "announced",
-        "areaKm2": 400,
         "availabilityVerified": false
       },
       {
         "name": "DRAKHEIM",
         "kind": "announced",
-        "areaKm2": 400,
         "availabilityVerified": false
       },
       {
         "name": "SOLYNACALYRA",
         "kind": "announced",
-        "areaKm2": 225,
         "availabilityVerified": false
       },
       {
         "name": "NEXAVARKHOS",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "ROSКАТVIA-B1",
         "kind": "announced",
-        "areaKm2": 163.84,
         "availabilityVerified": false
       },
       {
         "name": "НОГОКВ-51",
         "kind": "announced",
-        "areaKm2": 234.09,
         "availabilityVerified": false
       },
       {
         "name": "PARADISIOMANIA",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "DEADROOT",
         "kind": "announced",
-        "areaKm2": 64,
         "availabilityVerified": false
       },
       {
         "name": "YUDINAVIA",
         "kind": "announced",
-        "areaKm2": 156.25,
         "availabilityVerified": false
       },
       {
         "name": "MOSCOVIE",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "CORSIVIA",
         "kind": "announced",
-        "areaKm2": 225,
         "availabilityVerified": false
       },
       {
         "name": "БОТ СЕВЕР",
         "kind": "announced",
-        "areaKm2": 2500,
         "availabilityVerified": false
       },
       {
         "name": "RACCONIA-VARKOVIA",
         "kind": "announced",
-        "areaKm2": 256,
         "availabilityVerified": false
       },
       {
         "name": "UNKNOWN HORROR X",
         "kind": "announced",
-        "areaKm2": 400,
         "availabilityVerified": false
       },
       {
         "name": "KÖNIGSBRÜCK",
         "kind": "announced",
-        "areaKm2": 900,
         "availabilityVerified": false
       },
       {
         "name": "SKJÆRØYÅS",
         "kind": "announced",
-        "areaKm2": 225,
         "availabilityVerified": false
       },
       {
         "name": "VALHALLA EXTINCTION",
         "kind": "announced",
-        "areaKm2": 576,
         "availabilityVerified": false
       },
       {
         "name": "APOCALYPTIC OUTBREAK",
         "kind": "announced",
-        "areaKm2": 225,
         "availabilityVerified": false
       },
       {
         "name": "MORØDENACHTMERR",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "MOKUPŪNAWAI",
         "kind": "announced",
-        "areaKm2": 441,
         "availabilityVerified": false
       },
       {
         "name": "NASDARAS",
         "kind": "announced",
-        "areaKm2": 468,
         "availabilityVerified": false
       },
       {
         "name": "KIRYŪMORI",
         "kind": "announced",
-        "areaKm2": 400,
         "availabilityVerified": false
       },
       {
         "name": "ARANYAPURA",
         "kind": "announced",
-        "areaKm2": 400,
         "availabilityVerified": false
       },
       {
         "name": "CLÉOSPHINIL-X",
         "kind": "announced",
-        "areaKm2": 196,
         "availabilityVerified": false
       },
       {
         "name": "VĒLUNDA",
         "kind": "announced",
-        "areaKm2": 256,
         "availabilityVerified": false
       },
       {
         "name": "KARVÉRRA",
         "kind": "announced",
-        "areaKm2": 320,
         "availabilityVerified": false
       },
       {
         "name": "NOKTÉRA",
         "kind": "announced",
-        "areaKm2": 94,
         "availabilityVerified": false
       },
       {
         "name": "AÉTHORION",
         "kind": "announced",
-        "areaKm2": 144,
         "availabilityVerified": false
       },
       {
         "name": "SALVÉRIA",
         "kind": "announced",
-        "areaKm2": 288,
         "availabilityVerified": false
       },
       {
         "name": "WARRAKULL",
         "kind": "announced",
-        "areaKm2": 480,
         "availabilityVerified": false
       },
       {
         "name": "DIJKENHAVEN",
         "kind": "announced",
-        "areaKm2": 224,
         "availabilityVerified": false
       },
       {
         "name": "LAGUNÉRIA",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "KUNTÁRAY",
         "kind": "announced",
-        "areaKm2": 252,
         "availabilityVerified": false
       },
       {
         "name": "QAMARAYA",
         "kind": "announced",
-        "areaKm2": 360,
         "availabilityVerified": false
       },
       {
         "name": "RIOVERDÁLIA",
         "kind": "announced",
-        "areaKm2": 480,
         "availabilityVerified": false
       },
       {
         "name": "GRAVE MILE BLACK",
         "kind": "announced",
-        "areaKm2": 572,
         "availabilityVerified": false
       },
       {
         "name": "LA ÚLTIMA FOSA CRUZ",
         "kind": "announced",
-        "areaKm2": 396,
         "availabilityVerified": false
       },
       {
         "name": "ORBITALE TERMINUS-17",
         "kind": "announced",
-        "areaKm2": 196,
         "availabilityVerified": false
       },
       {
         "name": "THE LAST COUNTY CANYON",
         "kind": "announced",
-        "areaKm2": 252,
         "availabilityVerified": false
       },
       {
         "name": "ZNIECZULENIE",
         "kind": "announced",
-        "areaKm2": 288,
         "availabilityVerified": false
       },
       {
         "name": "TRAKTAT ZDRAJCA",
         "kind": "announced",
-        "areaKm2": 252,
         "availabilityVerified": false
       },
       {
         "name": "В БЛАТАТА",
         "kind": "announced",
-        "areaKm2": 224,
         "availabilityVerified": false
       },
       {
         "name": "GRAVITY",
         "kind": "announced",
-        "areaKm2": 144,
         "availabilityVerified": false
       },
       {
         "name": "LA CRUE",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "THE END SIGNAL DEAD AIR SURVIVAL HORROR",
         "kind": "announced",
-        "areaKm2": 1024,
         "availabilityVerified": false
       },
       {
         "name": "SURVIVOR QUARANTINE SITE 0",
         "kind": "announced",
-        "areaKm2": 64,
         "availabilityVerified": false
       },
       {
         "name": "THE LAST OF QUANTUM",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "INSULA MORTUI",
         "kind": "announced",
-        "areaKm2": 144,
         "availabilityVerified": false
       },
       {
         "name": "KINGDOM BLOOD ELIXIR",
         "kind": "announced",
-        "areaKm2": 169,
         "availabilityVerified": false
       },
       {
         "name": "ANARCHY CÉSIUM-137 & IODE-131",
         "kind": "announced",
-        "areaKm2": 144,
         "availabilityVerified": false
       },
       {
         "name": "FOREST BLAIR WITCH",
         "kind": "announced",
-        "areaKm2": 100,
         "availabilityVerified": false
       },
       {
         "name": "STATE OF THE WALKING NATION RP",
         "kind": "announced",
-        "areaKm2": 800,
         "availabilityVerified": false
       }
     ]
