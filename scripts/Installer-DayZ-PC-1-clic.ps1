@@ -8,7 +8,8 @@
 [CmdletBinding()]
 param(
  [string]$InstallRoot='',
- [switch]$NoStartPrompt
+ [switch]$NoStartPrompt,
+ [switch]$StartAfterInstall
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -28,7 +29,7 @@ function Confirm-Install {
  $message='Installer DayZ PC (serveur officiel) dans :'+[Environment]::NewLine+$dir+
  [Environment]::NewLine+[Environment]::NewLine+
  'SteamCMD et la mission Chernarus seront telecharges depuis Valve/Bohemia.'+
- [Environment]::NewLine+'Pas de location payante, pas de suppression des sauvegardes ni des agents.'+
+ [Environment]::NewLine+'Serveur DayZ gratuit, 100 slots pour une nouvelle installation. Aucune suppression des sauvegardes ni des agents.'+
  [Environment]::NewLine+'Respecter les licences et conditions des editeurs. Continuer ?'
  Add-Type -AssemblyName System.Windows.Forms
  return [Windows.Forms.MessageBox]::Show($message,'CMD Hosting — Installer DayZ PC',
@@ -42,7 +43,7 @@ function Fetch([string]$url,[string]$target){
   throw 'Telechargement incomplet depuis '+$url
  }
 }
-if(!(Confirm-Install)){Say 'Annule. Aucune installation lancee.';return}
+if(!(Confirm-Install)){Say 'Annule. Aucune installation lancee.';exit 2}
 try{
  foreach($p in @($base,(Join-Path $base 'cmd-dayz-personnel'),$dir,$steamDir)){
   if(Test-Path -LiteralPath $p){
@@ -130,7 +131,7 @@ try{
 hostname = "CMD Hosting - DayZ PC";
 password = "";
 passwordAdmin = "";
-maxPlayers = 20;
+maxPlayers = 100;
 verifySignatures = 2;
 forceSameBuild = 1;
 disableVoN = 0;
@@ -183,7 +184,15 @@ pause
  Say ('Lancement : '+$launch)
  Say 'Pour jouer depuis Internet, ouvrir/transferer les ports UDP requis sur le routeur et le pare-feu.'
  Say 'Le PC doit rester allume; CMD Hosting ne peut pas heberger la partie dans son simple site web.'
- if(!$NoStartPrompt){
+ if($StartAfterInstall){
+  $existing=@(Get-CimInstance Win32_Process -Filter "name='DayZServer_x64.exe'" | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.Equals($serverExe,[StringComparison]::OrdinalIgnoreCase)})
+  if($existing.Count){throw 'Ce serveur est deja demarre.'}
+  $proc=Start-Process -FilePath $serverExe -ArgumentList '-config=serverDZ.cfg -port=2302 -profiles=profiles -dologs -adminlog -netlog -freezecheck' -WorkingDirectory $dir -PassThru
+  Start-Sleep -Seconds 8
+  $proc.Refresh()
+  if($proc.HasExited){throw ('DayZ a quitte pendant le demarrage : '+$proc.ExitCode)}
+  Say ('Processus DayZ demarre, PID '+$proc.Id+' ; connexion en jeu non verifiee.')
+ }elseif(!$NoStartPrompt){
   $ans=[Windows.Forms.MessageBox]::Show('DayZ installe et fichiers verifies. Lancer maintenant le serveur sur CET ordinateur ?',
    'CMD Hosting - DayZ',[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Question)
   if($ans -eq [Windows.Forms.DialogResult]::Yes){
