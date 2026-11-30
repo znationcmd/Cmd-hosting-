@@ -10,7 +10,7 @@ $target=Join-Path $dir 'cmd-hosting-mods-agent.ps1'
 if (!(Test-Path -LiteralPath $settings -PathType Leaf)) {
     throw "Existing CMD Hosting Mods Agent settings.json was not found. Pair/install the existing agent first; no files were changed."
 }
-$source='https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/9febe00edbd8afd4d1ef9667cd1499e9ec6641fe/scripts/cmd-hosting-mods-agent-v4.ps1'
+$source='https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/d929ccbbad0052b3796aea1a32a8ea17f89d0734/scripts/cmd-hosting-mods-agent-v4.ps1'
 $tmp=Join-Path $dir 'agent-v4.download'
 Invoke-WebRequest -UseBasicParsing -Uri $source -OutFile $tmp -TimeoutSec 40
 $content=Get-Content -LiteralPath $tmp -Raw -Encoding UTF8
