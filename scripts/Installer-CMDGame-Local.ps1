@@ -8,7 +8,8 @@ param(
  [ValidateRange(4,100)][ValidateScript({$_ % 2 -eq 0})][int]$Slots=4,
  [ValidateSet('pc','crossplay')][string]$Platform='pc',
  [ValidatePattern('^[a-z0-9-]*$')][string]$MapId='',
- [switch]$AcceptPublisherTerms,[switch]$Start,[switch]$PublisherEntitlementApproved
+ [switch]$AcceptPublisherTerms,[switch]$Start,[switch]$PublisherEntitlementApproved,
+ [string]$ModIdList='', [string]$CustomMapValue=''
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
@@ -64,8 +65,9 @@ if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle'
  $steamUser=Read-Host 'Compte Steam disposant de DayZ (mot de passe et Steam Guard uniquement dans SteamCMD)'
  $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $steamUser
 }
+$mods=@($ModIdList -split ',' | Where-Object {$_})
 $configurator=Join-Path $PSScriptRoot 'Configure-CMDGameContent.ps1'
-& $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -Slots $Slots -Platform $Platform -Apply -PublisherEntitlementApproved:$PublisherEntitlementApproved
+& $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -ModIds $mods -CustomMapValue $CustomMapValue -Slots $Slots -Platform $Platform -Apply -PublisherEntitlementApproved:$PublisherEntitlementApproved
 if(!$Start){return}
 if(@(Get-Process -Name $running -ErrorAction SilentlyContinue).Count){throw 'Another dedicated game became active; start deferred.'}
 $argsLine=switch($GameKey){
