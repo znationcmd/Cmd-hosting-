@@ -389,3 +389,13 @@ test('Map search, category filtering and ANOMALIA without surface metadata',asyn
  assert.equal((await call('/api/library/maps?game=dayz&q=nasdara')).data.total,1);
  assert.equal((await call('/api/library/maps',{auth:''})).status,401);
 });
+
+test('Phone installation same-subnet guard rejects public and unrelated networks',async()=>{
+ const {samePrivateNetwork}=await import('./server.mjs');
+ const net={wifi:[{address:'192.168.10.2',netmask:'255.255.255.0',family:'IPv4',internal:false}]};
+ assert.equal(samePrivateNetwork('::ffff:192.168.10.9',net),true);
+ assert.equal(samePrivateNetwork('192.168.11.9',net),false);
+ assert.equal(samePrivateNetwork('8.8.8.8',net),false);
+ assert.equal(samePrivateNetwork('127.0.0.1',net),false);
+ assert.equal(samePrivateNetwork('192.168.10.999',net),false);
+});
