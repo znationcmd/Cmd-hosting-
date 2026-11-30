@@ -382,9 +382,9 @@ test('The full owner map inventory is exposed without claiming installation',asy
  assert.equal(r.data.suggestions.find(g=>g.key==='ark-asa').maps.filter(m=>m.kind==='announced').length,5);
 });
 
-test('Map search, category filtering and ANOMALIA area metadata',async()=>{
+test('Map search, category filtering and ANOMALIA without surface metadata',async()=>{
  const m=(await call('/api/library/maps?game=anomalia&q=CHERNASKALUXRIA')).data;
- assert.equal(m.total,1);assert.equal(m.maps[0].areaKm2,10000);assert.equal(m.maps[0].landKm2,6750);assert.equal(m.maps[0].waterKm2,3250);
+ assert.equal(m.total,1);assert.equal(m.maps[0].name,'CHERNASKALUXRIA');assert.equal('areaKm2' in m.maps[0],false);assert.equal('landKm2' in m.maps[0],false);assert.equal('waterKm2' in m.maps[0],false);
  const a=(await call('/api/library/maps?game=anomalia&kind=announced')).data;assert.equal(a.total,57);
  assert.equal((await call('/api/library/maps?game=dayz&q=nasdara')).data.total,1);
  assert.equal((await call('/api/library/maps',{auth:''})).status,401);
