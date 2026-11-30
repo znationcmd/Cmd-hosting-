@@ -14,6 +14,8 @@ param(
  [string]$ServerId,
  [Parameter(Mandatory=$true)][string]$InstallRoot,
  [string]$SteamCmdPath="",
+ [ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$')][string]$SteamUser="anonymous",
+ [switch]$InteractiveSteamLogin,
  [switch]$Install,
  [switch]$AcceptPublisherTerms
 )
@@ -77,12 +79,25 @@ Write-Host "Starting authorized SteamCMD download into isolated directory $dest"
 $nativePreference=$ErrorActionPreference
 try{
  $ErrorActionPreference='Continue'
- $steamOutput=@(& $steam '+@ShutdownOnFailedCommand' '1' '+@NoPromptForPassword' '1' '+force_install_dir' $dest '+login' 'anonymous' '+app_update' $item.app 'validate' '+quit' 2>&1)
- $steamExit=$LASTEXITCODE
+ Push-Location (Split-Path -Parent $steam)
+ try{
+  if($InteractiveSteamLogin){
+   if($SteamUser -eq 'anonymous'){throw 'A named Steam account is required for interactive login.'}
+   $cli=@('+@ShutdownOnFailedCommand','1','+@sSteamCmdForcePlatformType','windows','+force_install_dir',('"' + $dest + '"'),'+login',$SteamUser,'+app_update',$item.app,'validate','+quit')
+   Write-Host 'Complete Steam password / Steam Guard only in the local Valve SteamCMD window.'
+   $process=Start-Process -FilePath $steam -ArgumentList $cli -WorkingDirectory (Split-Path -Parent $steam) -Wait -PassThru
+   $steamExit=$process.ExitCode
+   $steamOutput=@()
+  }else{
+   # Warm the app-info cache before app_update; no password is supplied or stored.
+   $steamOutput=@(& $steam '+@ShutdownOnFailedCommand' '1' '+@NoPromptForPassword' '1' '+@sSteamCmdForcePlatformType' 'windows' '+force_install_dir' $dest '+login' $SteamUser '+app_info_update' '1' '+app_info_print' $item.app '+app_update' $item.app 'validate' '+quit' 2>&1)
+   $steamExit=$LASTEXITCODE
+  }
+ }finally{Pop-Location}
 }finally{$ErrorActionPreference=$nativePreference}
 $steamOutput | ForEach-Object {Write-Host ([string]$_)}
 if($steamExit -ne 0){
- throw "SteamCMD did not complete successfully; if a Steam account is required, stop and follow official login instructions. Existing files are not deleted."
+ throw "SteamCMD failed. For DayZ or restricted content, authenticate a licensed Steam account locally first. No password is stored by CMD Hosting; partial files are retained."
 }
 $exe=Join-Path $dest $item.exe
 if(!(Test-Path -LiteralPath $exe -PathType Leaf)){
@@ -94,7 +109,7 @@ Write-Host "NEXT: discover generated configs, apply validated map/scenario/mods,
 # A binary alone is not proof of a complete official installation.
 if((Get-Item -LiteralPath $exe).Length -le 0){throw "Server executable is empty."}
 $success="Success! App '"+$item.app+"' fully installed."
-if(($steamOutput -join "`n") -notmatch [regex]::Escape($success)){throw "SteamCMD did not confirm full installation and validation."}
+if(!$InteractiveSteamLogin -and ($steamOutput -join "`n") -notmatch [regex]::Escape($success)){throw "SteamCMD did not confirm full installation and validation."}
 $manifest=Join-Path (Join-Path $dest 'steamapps') ('appmanifest_'+$item.app+'.acf')
 if(!(Test-Path -LiteralPath $manifest -PathType Leaf)){throw "Steam app manifest missing; completeness cannot be confirmed."}
 $acf=Get-Content -LiteralPath $manifest -Raw -Encoding UTF8
