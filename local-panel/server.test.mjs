@@ -371,7 +371,7 @@ test('Palworld local import controls are attached to the actual server profile, 
 test('The full owner map inventory is exposed without claiming installation',async()=>{
  const r=await call('/api/library/catalogue');
  assert.equal(r.status,200);
- const expected={dayz:85,'arma-reforger':159,'ark-ase':59,'ark-asa':36};
+ const expected={dayz:85,'arma-reforger':159,'ark-ase':59,'ark-asa':36,'arma-3':83,fs25:31,'conan-exiles':8,'7dtd':16,minecraft:27,'minecraft-bedrock':6,rust:15,unturned:31,anomalia:59};
  for(const [key,count] of Object.entries(expected)){
   const maps=r.data.suggestions.find(g=>g.key===key).maps;
   assert.equal(maps.length,count);
@@ -380,4 +380,12 @@ test('The full owner map inventory is exposed without claiming installation',asy
  }
  assert.ok(r.data.suggestions.find(g=>g.key==='dayz').maps.some(m=>m.name==='Nasdara (Badlands)'));
  assert.equal(r.data.suggestions.find(g=>g.key==='ark-asa').maps.filter(m=>m.kind==='announced').length,5);
+});
+
+test('Map search, category filtering and ANOMALIA area metadata',async()=>{
+ const m=(await call('/api/library/maps?game=anomalia&q=CHERNASKALUXRIA')).data;
+ assert.equal(m.total,1);assert.equal(m.maps[0].areaKm2,10000);assert.equal(m.maps[0].landKm2,6750);assert.equal(m.maps[0].waterKm2,3250);
+ const a=(await call('/api/library/maps?game=anomalia&kind=announced')).data;assert.equal(a.total,57);
+ assert.equal((await call('/api/library/maps?game=dayz&q=nasdara')).data.total,1);
+ assert.equal((await call('/api/library/maps',{auth:''})).status,401);
 });
