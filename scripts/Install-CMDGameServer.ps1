@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
  [Parameter(Mandatory=$true)]
- [ValidateSet("DayZ","ARK Ascended","ARK Evolved","Arma Reforger","Arma 3","7 Days to Die","Palworld","Satisfactory")]
+ [ValidateSet("DayZ","ARK Ascended","ARK Evolved","Arma Reforger","Arma 3","7 Days to Die","Palworld","Satisfactory","Conan Exiles")]
  [string]$Game,
  [Parameter(Mandatory=$true)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$')]
  [string]$ServerId,
@@ -28,6 +28,7 @@ $registry=@{
  "7 Days to Die"=@{app="294420";slug="7dtd";min=25;exe="7DaysToDieServer.exe"}
  "Palworld"=@{app="2394010";slug="palworld";min=30;exe="PalServer.exe"}
  "Satisfactory"=@{app="1690800";slug="satisfactory";min=25;exe="FactoryServer.exe"}
+ "Conan Exiles"=@{app="443030";slug="conan-exiles";min=80;exe="ConanSandboxServer.exe"}
 }
 $item=$registry[$Game]
 $root=[IO.Path]::GetFullPath($InstallRoot)
