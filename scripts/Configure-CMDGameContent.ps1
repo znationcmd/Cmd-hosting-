@@ -31,7 +31,7 @@ foreach($part in @($root,(Split-Path -Parent $root),(Split-Path -Parent (Split-P
  if(((Get-Item -LiteralPath $part -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){throw 'Symlink or junction in rental path.'}
 }
 $maps=@{
- dayz=@{chernarusplus='dayzOffline.chernarusplus';livonia='dayzOffline.enoch';sakhal='dayzOffline.sakhal';nasdara='dayzOffline.nasdara'}
+ dayz=@{chernarusplus='dayzOffline.chernarusplus';livonia='dayzOffline.enoch';sakhal='dayzOffline.sakhal';nasdara='dayzOffline.nasdara';namalsk='regular.namalsk';'namalsk-hardcore'='hardcore.namalsk';deerisle='empty.deerisle';'takistan-plus'='Offline.TakistanPlus';'lux-redux'='dayzOffline.Lux'}
  'ark-asa'=@{'the-island'='TheIsland_WP';'the-center'='TheCenter_WP';'scorched-earth'='ScorchedEarth_WP';
   aberration='Aberration_WP';extinction='Extinction_WP';ragnarok='Ragnarok_WP';
   valguero='Valguero_WP';'genesis-part-1'='Genesis_WP';astraeos='Astraeos_WP';'lost-colony'='LostColony_WP'}
@@ -45,7 +45,7 @@ $defaults=@{dayz='chernarusplus';'ark-asa'='the-island';'arma-reforger'='everon-
 if(!$MapId){$MapId=$defaults[$GameKey]}
 if(!$maps[$GameKey].ContainsKey($MapId)){throw 'Wrong map for selected game.'}
 $mapValue=[string]$maps[$GameKey][$MapId]
-if(@('sakhal','nasdara','lost-colony') -contains $MapId -and !$PublisherEntitlementApproved){throw 'Publisher map entitlement not confirmed.'}
+if(@('sakhal','nasdara','lost-colony','astraeos') -contains $MapId -and !$PublisherEntitlementApproved){throw 'Publisher map entitlement not confirmed.'}
 $mods=@($ModIds|Where-Object {$null -ne $_}|Select-Object -Unique)
 if($mods.Count -gt 100){throw 'Too many mods.'}
 foreach($id in $mods){
@@ -55,7 +55,7 @@ foreach($id in $mods){
   if([string]$id -notmatch '^[1-9][0-9]{0,12}$'){throw 'Invalid publisher mod ID.'}
  }else{throw 'No approved mod downloader available for this game.'}
 }
-if($MapId -eq 'astraeos' -and !$mods.Count){throw 'Astraeos requires an authorized published map mod.'}
+if($MapId -eq 'astraeos' -and !$PublisherEntitlementApproved){throw 'Confirm the official Astraeos DLC entitlement.'}
 $utf8=[Text.UTF8Encoding]::new($false)
 function Save-NewJson([string]$filename,[object]$value){
  $dest=Join-Path $root $filename
@@ -136,7 +136,7 @@ if($GameKey -eq 'dayz'){
  $doc.Save($out)
 }elseif($GameKey -eq 'ark-asa'){
  $argsList=@(($mapValue+'?listen?SessionName=CMD-'+$ServerId+'?Port=7777?QueryPort=27015'),('-WinLiveMaxPlayers='+$Slots),'-log')
- if($Platform -eq 'pc'){$argsList+='-ServerPlatform=PC'}
+ if($Platform -eq 'pc'){$argsList+='-ServerPlatform=PC'}else{$argsList+='-ServerPlatform=ALL'}
  if($mods.Count){$argsList+=('-mods='+($mods -join ','))}
  Save-NewJson 'cmdhosting-launch.json' ([ordered]@{
   executable='ShooterGame\Binaries\Win64\ArkAscendedServer.exe';gameKey=$GameKey;map=$mapValue;
