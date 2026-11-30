@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions
 title CMD Hosting - Agent serveur Windows
-set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/c1302ecee259a98fc4e6fe949289325da9e55fb7/scripts/CMDHostingRentalWorkerV2.ps1"
+set "CMD_WORKER_URL=https://raw.githubusercontent.com/znationcmd/Cmd-hosting-/08d9ec508713493a0232edffb0a9e03e3fbaa4ea/scripts/CMDHostingRentalWorkerV2.ps1"
 set "CMD_WORKER_FILE=%TEMP%\CMDHostingRentalWorkerV2-verified.ps1"
 echo.
 echo ==========================================
@@ -24,7 +24,9 @@ echo 3 - Executer une verification des taches autorisees une seule fois
 echo 4 - Mettre a jour le worker existant (conserve les serveurs et les reglages)
 echo 5 - Autoriser le worker pour la beta gratuite (code unique)
 echo 6 - Quitter
-choice /c 123456 /n /m "Selection [1-6] : "
+echo 7 - Reparer le raccourci CMD Hosting du Bureau
+choice /c 1234567 /n /m "Selection [1-7] : "
+if errorlevel 7 goto SHORTCUT
 if errorlevel 6 exit /b 0
 if errorlevel 5 goto AUTHORIZE
 if errorlevel 4 goto UPDATE
@@ -37,6 +39,7 @@ echo.
 pause
 goto MENU
 :INSTALL
+call :CREATE_SHORTCUT
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CMD_WORKER_FILE%" -Install
 echo.
 echo L'installation ne supprime aucun serveur existant.
@@ -49,6 +52,7 @@ pause
 goto MENU
 
 :UPDATE
+call :CREATE_SHORTCUT
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CMD_WORKER_FILE%" -Update
 if errorlevel 1 (echo ERREUR : mise a jour non appliquee.) else (echo Mise a jour appliquee.)
 echo.
@@ -60,3 +64,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CMD_WORKER_FILE%" -Aut
 if errorlevel 1 (echo ERREUR : autorisation non appliquee.) else (echo Autorisation appliquee.)
 pause
 goto MENU
+
+:SHORTCUT
+call :CREATE_SHORTCUT
+pause
+goto MENU
+
+:CREATE_SHORTCUT
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $desktop=[Environment]::GetFolderPath('DesktopDirectory'); if(!(Test-Path -LiteralPath $desktop)){throw 'Bureau Windows introuvable'}; $shell=New-Object -ComObject WScript.Shell; $link=$shell.CreateShortcut((Join-Path $desktop 'CMD Hosting.url')); $link.TargetPath='https://cmd-hosting-web-production.up.railway.app'; $link.Save(); if(!(Test-Path -LiteralPath (Join-Path $desktop 'CMD Hosting.url'))){throw 'Raccourci non cree'}"
+if errorlevel 1 (echo ERREUR : raccourci non cree.) else (echo Raccourci CMD Hosting du Bureau cree ou repare.)
+exit /b
