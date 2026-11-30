@@ -55,7 +55,7 @@ function Send-MachineHeartbeat([string]$agentId){
   if(!$answer.ok -or !$answer.heartbeatAccepted){throw 'Cloud refused machine heartbeat.'}
  }finally{$key=$null}
 }
-function Get-Steam(){
+function Get-Steam([switch]$Bootstrap){
  if(Test-Path -LiteralPath $modsSettings){
   $obj=Json $modsSettings
   if($obj.PSObject.Properties['steamCmdExe'] -and $obj.steamCmdExe -and (Test-Path -LiteralPath ([string]$obj.steamCmdExe) -PathType Leaf)){return [string]$obj.steamCmdExe}
@@ -63,7 +63,17 @@ function Get-Steam(){
  foreach($p in @('C:\SteamCMD\steamcmd.exe','C:\steamcmd\steamcmd.exe','C:\CMD-Servers\steamcmd\steamcmd.exe','C:\CMD-Servers\tools\steamcmd\steamcmd.exe')){
   if(Test-Path -LiteralPath $p -PathType Leaf){return $p}
  }
- throw 'SteamCMD official installation not located. Existing agents were not altered.'
+ if(!$Bootstrap){throw 'SteamCMD official installation not located. Existing agents were not altered.'}
+ $steamDir=Join-Path $workerHome 'steamcmd'
+ New-Item -ItemType Directory -Force -Path $steamDir|Out-Null
+ $zip=Join-Path $steamDir 'valve-installer.zip'
+ [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+ Invoke-WebRequest -UseBasicParsing -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip -TimeoutSec 120
+ Expand-Archive -LiteralPath $zip -DestinationPath $steamDir -Force
+ Remove-Item -LiteralPath $zip -Force
+ $candidate=Join-Path $steamDir 'steamcmd.exe'
+ if(!(Test-Path -LiteralPath $candidate -PathType Leaf)){throw 'Official SteamCMD bootstrap failed.'}
+ return $candidate
 }
 function Valid-Root([string]$p){
  if($p -notmatch '^[A-Za-z]:\\' -or $p -match '^[A-Za-z]:\\$' -or $p.StartsWith('\\')){throw 'Invalid isolated root.'}
@@ -121,8 +131,11 @@ function One-Time-Pair(){
  Write-Log 'Secure machine pairing completed; installation permission remains under owner control.'
 }
 function Register-NewRental([string]$root,[string]$game,[string]$serverId,[string]$arguments){
- if(!(Test-Path -LiteralPath $modsSettings)){return 'mod-agent-not-configured'}
- $modcfg=Json $modsSettings
+ if(!(Test-Path -LiteralPath $modsSettings)){
+  $fallback=Join-Path $workerHome 'managed-servers.json'
+  if(!(Test-Path -LiteralPath $fallback)){Json-New $fallback @{servers=@()}}
+  $modcfg=[pscustomobject]@{serversFile=$fallback}
+ }else{$modcfg=Json $modsSettings}
  if(!$modcfg.PSObject.Properties['serversFile'] -or !$modcfg.serversFile){return 'mod-agent-servers-file-not-configured'}
  $file=[string]$modcfg.serversFile
  if(!(Test-Path -LiteralPath $file -PathType Leaf)){return 'mod-agent-server-list-missing'}
@@ -363,7 +376,7 @@ if($Install){
   Write-Log 'Worker existant et configure : tache Windows conservee. Utiliser -Update pour appliquer une nouvelle version.'
   exit 0
  }
- $steam=Get-Steam
+ $steam=Get-Steam -Bootstrap
  $root=Valid-Root 'C:\CMD-Servers'
  One-Time-Pair
  $id=New-AgentId
@@ -376,6 +389,13 @@ if($Install){
  $ok=Read-Host 'Entrer O pour accepter'
  if($ok -notin @('O','o','Oui','oui')){throw 'Publisher license terms not approved.'}
  $local.ownerPublisherTermsApproved=$true
+ $steamUser=Read-Host 'Compte Steam disposant de DayZ pour telechargements (facultatif ; aucun mot de passe)'
+ if($steamUser){
+  if($steamUser -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$'){throw 'Invalid Steam account name.'}
+  $local.steamUser=$steamUser
+  $login=Start-Process -FilePath $steam -ArgumentList @('+login',$steamUser,'+quit') -WorkingDirectory (Split-Path -Parent $steam) -Wait -PassThru
+  if($login.ExitCode -ne 0){throw 'Steam login not completed.'}
+ }
  [IO.File]::WriteAllText($settings,(ConvertTo-Json $local)+[Environment]::NewLine,([Text.UTF8Encoding]::new($false)))
  if($PSCommandPath -ne $worker){Copy-Item -LiteralPath $PSCommandPath -Destination $worker -ErrorAction Stop}
  $exe=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -407,7 +427,7 @@ try{
  if(@(Get-Process -Name @('DayZServer_x64','ArkAscendedServer','ShooterGameServer','ArmaReforgerServer','arma3server_x64','7DaysToDieServer','PalServer','PalServer-Win64-Shipping','FactoryServer') -ErrorAction SilentlyContinue).Count){Write-Log 'A dedicated game is active; next install deferred to protect players and ports.';exit 0}
  $reply=Api '/v1/provisioning/agent/claim' @{nodeId=[string]$conf.nodeId}
  if(!$reply.ok){throw 'Cloud refused provisioning claim.'}
- if(!$reply.PSObject.Properties['job'] -or !$reply.job){Write-Log 'No authorized paid rental work available.';exit 0}
+ if(!$reply.PSObject.Properties['job'] -or !$reply.job){Write-Log 'No authorized rental work available.';exit 0}
  $job=$reply.job
  $names=@{dayz='DayZ';'ark-asa'='ARK Ascended';'ark-survival-ascended'='ARK Ascended';'arma-reforger'='Arma Reforger';'7dtd'='7 Days to Die';palworld='Palworld'}
  $key=[string]$job.gameKey
@@ -423,7 +443,9 @@ try{
  $folder=Join-Path (Join-Path $root $serverId) $slug
  if((Test-Path -LiteralPath $folder) -and @(Get-ChildItem -LiteralPath $folder -Force).Count){throw 'Files already present; refusing to overwrite a rental.'}
  $installScript=Download-Official 'Install-CMDGameServer.ps1' ($cloud+'/downloads/game-installer.ps1') 'AcceptPublisherTerms'
- & $installScript -Game $names[$key] -ServerId $serverId -InstallRoot $root -SteamCmdPath $steam -Install -AcceptPublisherTerms
+ $steamLogin=@{}
+ if($key -eq 'dayz' -and $conf.PSObject.Properties['steamUser'] -and $conf.steamUser){$steamLogin=@{SteamUser=[string]$conf.steamUser}}
+ & $installScript -Game $names[$key] -ServerId $serverId -InstallRoot $root -SteamCmdPath $steam -Install -AcceptPublisherTerms @steamLogin
  if($LASTEXITCODE -and $LASTEXITCODE -ne 0){throw 'Official installer returned an error.'}
  $exe=Join-Path $folder ([string]$job.expectedExecutable).Replace('/','\')
  if(!(Test-Path -LiteralPath $exe -PathType Leaf)){throw 'Binary verification failed.'}
