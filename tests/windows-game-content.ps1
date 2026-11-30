@@ -26,14 +26,24 @@ try{
  [IO.File]::WriteAllText((Join-Path $mission 'db\types.xml'),'<types/>')
  $cfg=Join-Path $dayz 'serverDZ.cfg'
  [IO.File]::WriteAllText($cfg,'class Missions {class DayZ { template = "dayzOffline.enoch"; };};')
- & $script -GameKey 'dayz' -ServerId 'dayzunit001' -ServerRoot $dayz -MapId 'chernarusplus' -Apply|Out-Null
+ & $script -GameKey 'dayz' -ServerId 'dayzunit001' -ServerRoot $dayz -MapId 'chernarusplus' -Slots 100 -Apply|Out-Null
  $after=Get-Content -LiteralPath $cfg -Raw
+ Assert ($after -match '(?m)^maxPlayers\s*=\s*100;') 'DayZ fresh config must set 100 slots'
  Assert ($after.Contains('template = "dayzOffline.chernarusplus"')) 'DayZ mission must switch'
  Assert (@(Get-ChildItem -Path ($cfg+'.before-cmdhosting-*.bak')).Count -eq 1) 'DayZ config backup'
  Assert ((Get-Content (Join-Path $dayz '.cmdhosting-initial-install.json') -Raw|ConvertFrom-Json).contentPrepared -eq $true) 'DayZ marked prepared'
  $repeated=$false
  try{& $script -GameKey 'dayz' -ServerId 'dayzunit001' -ServerRoot $dayz -MapId 'chernarusplus' -Apply|Out-Null}catch{$repeated=$true}
  Assert $repeated 'Existing world may not be edited again'
+ # Verify replacement rather than duplication if the official config already contains a slot count.
+ $second=New-FakeRental 'dayzunit002' 'dayz' 'DayZServer_x64.exe'
+ Copy-Item -LiteralPath (Join-Path $dayz 'mpmissions') -Destination $second -Recurse
+ $cfg2=Join-Path $second 'serverDZ.cfg'
+ [IO.File]::WriteAllText($cfg2,'maxPlayers = 20;'+[Environment]::NewLine+'class Missions {class DayZ { template = "dayzOffline.enoch"; };};')
+ & $script -GameKey 'dayz' -ServerId 'dayzunit002' -ServerRoot $second -MapId 'chernarusplus' -Slots 100 -Apply|Out-Null
+ $after2=Get-Content -LiteralPath $cfg2 -Raw
+ Assert ([regex]::Matches($after2,'(?im)maxPlayers\s*=\s*100;').Count -eq 1) 'DayZ existing count must be replaced with 100'
+ Assert ([regex]::Matches($after2,'(?im)maxPlayers\s*=').Count -eq 1) 'DayZ duplicate slot counts forbidden'
  # An empty mission folder must never be accepted as a complete DayZ map.
  $partial=New-FakeRental 'dayzpartial01' 'dayz' 'DayZServer_x64.exe'
  New-Item -ItemType Directory -Force -Path (Join-Path $partial 'mpmissions\dayzOffline.chernarusplus')|Out-Null
