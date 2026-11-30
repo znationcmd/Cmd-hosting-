@@ -367,3 +367,17 @@ test('Palworld local import controls are attached to the actual server profile, 
  assert.match(ui,/confirmStopped:true/);
  assert.match(ui,/refreshPalworldSteam/);
 });
+
+test('The full owner map inventory is exposed without claiming installation',async()=>{
+ const r=await call('/api/library/catalogue');
+ assert.equal(r.status,200);
+ const expected={dayz:85,'arma-reforger':159,'ark-ase':59,'ark-asa':36};
+ for(const [key,count] of Object.entries(expected)){
+  const maps=r.data.suggestions.find(g=>g.key===key).maps;
+  assert.equal(maps.length,count);
+  assert.equal(new Set(maps.map(m=>m.name)).size,count);
+  assert.ok(maps.every(m=>m.availabilityVerified===false));
+ }
+ assert.ok(r.data.suggestions.find(g=>g.key==='dayz').maps.some(m=>m.name==='Nasdara (Badlands)'));
+ assert.equal(r.data.suggestions.find(g=>g.key==='ark-asa').maps.filter(m=>m.kind==='announced').length,5);
+});
