@@ -418,7 +418,13 @@ async function refreshLifetime(){
       if(selected&&entry&&entry.kind==='community'&&mapId!==desired&&mapId!=='community')throw Error('La carte choisie ne correspond pas au profil.');
      }
     }
-    let modIds=[],customMapValue='';
+    let modIds=[],customMapValue='',steamUser='';
+    if(item.gameKey==='dayz'){
+     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). Laisse vide uniquement pour tenter une installation anonyme.','');
+     if(user===null)return;steamUser=user.trim();
+     const ids=prompt('IDs des mods Steam Workshop supplémentaires, séparés par des virgules (facultatif)','');
+     if(ids===null)return;modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
+    }
     if(['ark-asa','arma-reforger'].includes(item.gameKey)){
      if(mapId==='community'){
       customMapValue=prompt(item.gameKey==='arma-reforger'?'Scenario ID du Workshop Bohemia, ex. {GUID}Missions/Nom.conf':'Nom de lancement CurseForge de la carte (ex. Map_WP)')||'';
@@ -432,7 +438,7 @@ async function refreshLifetime(){
     if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
     if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
     install.disabled=true;
-    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,steamUser,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
     notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
    });
    actions.append(install);
