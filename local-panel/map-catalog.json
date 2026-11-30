@@ -1704,6 +1704,1717 @@
         "kind": "community",
         "availabilityVerified": false
       }
+    ],
+    "arma-3": [
+      {
+        "name": "Altis",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Stratis",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Tanoa",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Malden 2035",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Livonia (Enoch)",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Weferlingen",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Weferlingen Winter",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Cam Lao Nam",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Khe Sanh",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Bra",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sefrou-Ramal",
+        "kind": "creator-dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus Summer",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus Winter",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus Autumn",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus 2020",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chernarus A3S",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Takistan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Takistan Mountains",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "North Takistan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zargabad",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Utes",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Everon",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kolguyev",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nogova",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sahrani",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "United Sahrani",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "South Sahrani",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Porto",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rahmadi",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bukovina",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bystrica",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Proving Grounds",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Desert",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Namalsk",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Esseker",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lythium",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Anizay",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kunduz",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kunduz River",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kujari",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Uzbin Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Aliabad Region",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hazar-Kot Valley",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Clafghan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Diyala",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Sangin V4",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hindu Kush",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kunar and Nuristan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "PR F.A.T.A",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Khoramshahr",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "X-CAM Taunus",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Island Panthera",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Virolahti - Valtatie 7",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "VT5 - Valtatie 5",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pulau",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ruha",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Suursaari",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hellanmaa",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Chongo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Southeast Angola",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dingor",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Lingor",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Isla Abramia",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Isla Duala",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "G.O.S Al Rayak",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "G.O.S Dariyah",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "G.O.S N’Djenahoud",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "G.O.S N’ziwasogo",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "G.O.S Leskovets",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rosche Germany",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Yellowstone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Napf Island A3",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Napf Winter Island A3",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Beketov",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "GulfCoast",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Saint Kapaulio",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vidda",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kerama",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Mull of Kintyre",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Scottish Highlands",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Deniland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "RHSPKL",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "fs25": [
+      {
+        "name": "Riverbend Springs",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hutan Pantai",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Zielonka",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kinlaig",
+        "kind": "dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Catuaí",
+        "kind": "dlc",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Silverrun Forest",
+        "kind": "publisher-modhub",
+        "availabilityVerified": false
+      },
+      {
+        "name": "HORSCH AgroVation",
+        "kind": "publisher-modhub",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Alma Missouri",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hazelnut Farms",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dark Forest The Final Chapter",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Forest Hills",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Starbuck MN",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Buckeye Ridge",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Whispering Pines",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Central Pennsylvania Farming",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Golden Opportunities",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Denton North Carolina",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Vast Country",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kindred Heart",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Genesee County 4km",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Maizy Lou Farms",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Keno City",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "St. Lawrence",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Louisiana Map",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Rural Farmlands Of Ohio",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Eastern Washington Farming",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Rolling Farmlands Of Michigan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Shoreline Of Lake Michigan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Idaho Tater Land",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Porcupine Mountains Michigan",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Smoky Mountain Farming",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "conan-exiles": [
+      {
+        "name": "The Exiled Lands",
+        "kind": "official",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "Isle of Siptah",
+        "kind": "official",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "Savage Wilds",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "The Isle of Tir-na-nOg",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "The Isle of Tir-na-nOg Fall",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "Whispering Isles",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "Isle of Men",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "legacy"
+      },
+      {
+        "name": "The Exiled Lands + Isle of Siptah",
+        "kind": "official",
+        "availabilityVerified": false,
+        "edition": "enhanced"
+      }
+    ],
+    "7dtd": [
+      {
+        "name": "Navezgane",
+        "kind": "official",
+        "availabilityVerified": false
+      },
+      {
+        "name": "PREGEN6k",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "PREGEN8k",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "PREGEN10k",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pregen 6K 01",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pregen 6K 02",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pregen 8K 01",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Pregen 8K 02",
+        "kind": "pregen",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Random World Generation (RWG)",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "RWG 4K",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "RWG 6K",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "RWG 8K",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "RWG 10K",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "New York Undead",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Teragon 16K BigTown",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Risawoza Territory",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "minecraft": [
+      {
+        "name": "Overworld",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nether",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The End",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Default",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Superflat",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Large Biomes",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Amplified",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Single Biome",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Debug Mode",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Custom World",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "SkyBlock",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Classic SkyBlock",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Diversity",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Diversity 2",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Diversity 3",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "The Dropper",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "The Dropper 2",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Herobrine's Mansion",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Terra Swoop Force",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Greenfield",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "City of Newisle",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Witchcraft and Wizardry",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Cube Survival",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "DREHMAL Apotheosis",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "DREHMAL Legacy",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Non-Euclidean Minecraft World",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      },
+      {
+        "name": "Something About Portals",
+        "kind": "community",
+        "availabilityVerified": false,
+        "edition": "java",
+        "editionCompatibilityVerified": false
+      }
+    ],
+    "minecraft-bedrock": [
+      {
+        "name": "Overworld",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Nether",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The End",
+        "kind": "dimension",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Infinite",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Flat",
+        "kind": "world-type",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Custom World",
+        "kind": "world-type",
+        "availabilityVerified": false
+      }
+    ],
+    "rust": [
+      {
+        "name": "Procedural Map",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Barren",
+        "kind": "generated",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Custom Map",
+        "kind": "custom",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hapis Island",
+        "kind": "legacy",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Savas Island",
+        "kind": "legacy",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Savas Island KOTH",
+        "kind": "legacy",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Craggy Island",
+        "kind": "legacy",
+        "availabilityVerified": false
+      },
+      {
+        "name": "The Earth Apocalypse",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Boston New Land",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Last Train",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Valley Of Canyons",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "MainLand",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Diamond Ridge 4K",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gravis Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Gravel Pit",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "unturned": [
+      {
+        "name": "PEI",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "survival"
+      },
+      {
+        "name": "Washington",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "survival"
+      },
+      {
+        "name": "Russia",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "survival"
+      },
+      {
+        "name": "Germany",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "survival"
+      },
+      {
+        "name": "Yukon",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "survival"
+      },
+      {
+        "name": "Alpha Valley",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "arena"
+      },
+      {
+        "name": "Monolith",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "arena"
+      },
+      {
+        "name": "Paintball Arena",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "arena"
+      },
+      {
+        "name": "Tutorial",
+        "kind": "official",
+        "availabilityVerified": false,
+        "mode": "tutorial"
+      },
+      {
+        "name": "A6 Polaris",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Arid",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Athens Arena",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Belgium",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Buak",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Bunker Arena",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "California",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "California 2",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Canyon Arena",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Carpat",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Dango",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Easter Island",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Elver",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Escalation",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "France",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Greece",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Hawaii",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Ireland",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Kuwait",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Limestone",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rio de Janeiro",
+        "kind": "community",
+        "availabilityVerified": false
+      },
+      {
+        "name": "Rio de Janeiro Original",
+        "kind": "community",
+        "availabilityVerified": false
+      }
+    ],
+    "anomalia": [
+      {
+        "name": "SKARVIK",
+        "kind": "development-first",
+        "areaKm2": 2304,
+        "availabilityVerified": false
+      },
+      {
+        "name": "DRAZOVIA",
+        "kind": "development-first",
+        "areaKm2": 2304,
+        "availabilityVerified": false
+      },
+      {
+        "name": "CHERNASKALUXRIA",
+        "kind": "announced",
+        "areaKm2": 10000,
+        "availabilityVerified": false,
+        "landKm2": 6750,
+        "waterKm2": 3250
+      },
+      {
+        "name": "KOLCHIEM ORIGINS",
+        "kind": "announced",
+        "areaKm2": 2304,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KARSKOV",
+        "kind": "announced",
+        "areaKm2": 900,
+        "availabilityVerified": false
+      },
+      {
+        "name": "VORGRAD",
+        "kind": "announced",
+        "areaKm2": 900,
+        "availabilityVerified": false
+      },
+      {
+        "name": "F.A.L.C",
+        "kind": "announced",
+        "areaKm2": 704,
+        "availabilityVerified": false
+      },
+      {
+        "name": "NEMORIS",
+        "kind": "announced",
+        "areaKm2": 400,
+        "availabilityVerified": false
+      },
+      {
+        "name": "DRAKHEIM",
+        "kind": "announced",
+        "areaKm2": 400,
+        "availabilityVerified": false
+      },
+      {
+        "name": "SOLYNACALYRA",
+        "kind": "announced",
+        "areaKm2": 225,
+        "availabilityVerified": false
+      },
+      {
+        "name": "NEXAVARKHOS",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "ROSКАТVIA-B1",
+        "kind": "announced",
+        "areaKm2": 163.84,
+        "availabilityVerified": false
+      },
+      {
+        "name": "НОГОКВ-51",
+        "kind": "announced",
+        "areaKm2": 234.09,
+        "availabilityVerified": false
+      },
+      {
+        "name": "PARADISIOMANIA",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "DEADROOT",
+        "kind": "announced",
+        "areaKm2": 64,
+        "availabilityVerified": false
+      },
+      {
+        "name": "YUDINAVIA",
+        "kind": "announced",
+        "areaKm2": 156.25,
+        "availabilityVerified": false
+      },
+      {
+        "name": "MOSCOVIE",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "CORSIVIA",
+        "kind": "announced",
+        "areaKm2": 225,
+        "availabilityVerified": false
+      },
+      {
+        "name": "БОТ СЕВЕР",
+        "kind": "announced",
+        "areaKm2": 2500,
+        "availabilityVerified": false
+      },
+      {
+        "name": "RACCONIA-VARKOVIA",
+        "kind": "announced",
+        "areaKm2": 256,
+        "availabilityVerified": false
+      },
+      {
+        "name": "UNKNOWN HORROR X",
+        "kind": "announced",
+        "areaKm2": 400,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KÖNIGSBRÜCK",
+        "kind": "announced",
+        "areaKm2": 900,
+        "availabilityVerified": false
+      },
+      {
+        "name": "SKJÆRØYÅS",
+        "kind": "announced",
+        "areaKm2": 225,
+        "availabilityVerified": false
+      },
+      {
+        "name": "VALHALLA EXTINCTION",
+        "kind": "announced",
+        "areaKm2": 576,
+        "availabilityVerified": false
+      },
+      {
+        "name": "APOCALYPTIC OUTBREAK",
+        "kind": "announced",
+        "areaKm2": 225,
+        "availabilityVerified": false
+      },
+      {
+        "name": "MORØDENACHTMERR",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "MOKUPŪNAWAI",
+        "kind": "announced",
+        "areaKm2": 441,
+        "availabilityVerified": false
+      },
+      {
+        "name": "NASDARAS",
+        "kind": "announced",
+        "areaKm2": 468,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KIRYŪMORI",
+        "kind": "announced",
+        "areaKm2": 400,
+        "availabilityVerified": false
+      },
+      {
+        "name": "ARANYAPURA",
+        "kind": "announced",
+        "areaKm2": 400,
+        "availabilityVerified": false
+      },
+      {
+        "name": "CLÉOSPHINIL-X",
+        "kind": "announced",
+        "areaKm2": 196,
+        "availabilityVerified": false
+      },
+      {
+        "name": "VĒLUNDA",
+        "kind": "announced",
+        "areaKm2": 256,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KARVÉRRA",
+        "kind": "announced",
+        "areaKm2": 320,
+        "availabilityVerified": false
+      },
+      {
+        "name": "NOKTÉRA",
+        "kind": "announced",
+        "areaKm2": 94,
+        "availabilityVerified": false
+      },
+      {
+        "name": "AÉTHORION",
+        "kind": "announced",
+        "areaKm2": 144,
+        "availabilityVerified": false
+      },
+      {
+        "name": "SALVÉRIA",
+        "kind": "announced",
+        "areaKm2": 288,
+        "availabilityVerified": false
+      },
+      {
+        "name": "WARRAKULL",
+        "kind": "announced",
+        "areaKm2": 480,
+        "availabilityVerified": false
+      },
+      {
+        "name": "DIJKENHAVEN",
+        "kind": "announced",
+        "areaKm2": 224,
+        "availabilityVerified": false
+      },
+      {
+        "name": "LAGUNÉRIA",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KUNTÁRAY",
+        "kind": "announced",
+        "areaKm2": 252,
+        "availabilityVerified": false
+      },
+      {
+        "name": "QAMARAYA",
+        "kind": "announced",
+        "areaKm2": 360,
+        "availabilityVerified": false
+      },
+      {
+        "name": "RIOVERDÁLIA",
+        "kind": "announced",
+        "areaKm2": 480,
+        "availabilityVerified": false
+      },
+      {
+        "name": "GRAVE MILE BLACK",
+        "kind": "announced",
+        "areaKm2": 572,
+        "availabilityVerified": false
+      },
+      {
+        "name": "LA ÚLTIMA FOSA CRUZ",
+        "kind": "announced",
+        "areaKm2": 396,
+        "availabilityVerified": false
+      },
+      {
+        "name": "ORBITALE TERMINUS-17",
+        "kind": "announced",
+        "areaKm2": 196,
+        "availabilityVerified": false
+      },
+      {
+        "name": "THE LAST COUNTY CANYON",
+        "kind": "announced",
+        "areaKm2": 252,
+        "availabilityVerified": false
+      },
+      {
+        "name": "ZNIECZULENIE",
+        "kind": "announced",
+        "areaKm2": 288,
+        "availabilityVerified": false
+      },
+      {
+        "name": "TRAKTAT ZDRAJCA",
+        "kind": "announced",
+        "areaKm2": 252,
+        "availabilityVerified": false
+      },
+      {
+        "name": "В БЛАТАТА",
+        "kind": "announced",
+        "areaKm2": 224,
+        "availabilityVerified": false
+      },
+      {
+        "name": "GRAVITY",
+        "kind": "announced",
+        "areaKm2": 144,
+        "availabilityVerified": false
+      },
+      {
+        "name": "LA CRUE",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "THE END SIGNAL DEAD AIR SURVIVAL HORROR",
+        "kind": "announced",
+        "areaKm2": 1024,
+        "availabilityVerified": false
+      },
+      {
+        "name": "SURVIVOR QUARANTINE SITE 0",
+        "kind": "announced",
+        "areaKm2": 64,
+        "availabilityVerified": false
+      },
+      {
+        "name": "THE LAST OF QUANTUM",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "INSULA MORTUI",
+        "kind": "announced",
+        "areaKm2": 144,
+        "availabilityVerified": false
+      },
+      {
+        "name": "KINGDOM BLOOD ELIXIR",
+        "kind": "announced",
+        "areaKm2": 169,
+        "availabilityVerified": false
+      },
+      {
+        "name": "ANARCHY CÉSIUM-137 & IODE-131",
+        "kind": "announced",
+        "areaKm2": 144,
+        "availabilityVerified": false
+      },
+      {
+        "name": "FOREST BLAIR WITCH",
+        "kind": "announced",
+        "areaKm2": 100,
+        "availabilityVerified": false
+      },
+      {
+        "name": "STATE OF THE WALKING NATION RP",
+        "kind": "announced",
+        "areaKm2": 800,
+        "availabilityVerified": false
+      }
     ]
-  }
+  },
+  "sources": {
+    "dayz": {
+      "provider": "Steam Workshop",
+      "steamAppId": 221100
+    },
+    "arma-reforger": {
+      "provider": "Bohemia Workshop",
+      "steamAppId": 1874880
+    },
+    "arma-3": {
+      "provider": "Steam Workshop",
+      "steamAppId": 107410
+    },
+    "ark-ase": {
+      "provider": "Steam Workshop",
+      "steamAppId": 346110
+    },
+    "ark-asa": {
+      "provider": "CurseForge",
+      "steamAppId": 2399830
+    },
+    "fs25": {
+      "provider": "GIANTS ModHub",
+      "steamAppId": 2300320
+    },
+    "conan-exiles": {
+      "provider": "Steam Workshop",
+      "steamAppId": 440900
+    },
+    "7dtd": {
+      "provider": "World import / RWG",
+      "steamAppId": 251570
+    },
+    "minecraft": {
+      "provider": "CurseForge / Modrinth / Planet Minecraft / Minecraft Maps"
+    },
+    "minecraft-bedrock": {
+      "provider": "Compatible Bedrock world import"
+    },
+    "rust": {
+      "provider": "RustEdit / RustMaps / world generation",
+      "steamAppId": 252490
+    },
+    "unturned": {
+      "provider": "Steam Workshop",
+      "steamAppId": 304930
+    },
+    "anomalia": {
+      "provider": "CMD Studio"
+    }
+  },
+  "options": {
+    "7dtd": {
+      "generators": [
+        "NitroGen",
+        "KingGen",
+        "Teragon"
+      ],
+      "seed": true,
+      "worldSize": true
+    },
+    "minecraft": {
+      "themes": [
+        "Survival",
+        "Creative",
+        "Adventure",
+        "Hardcore",
+        "SkyBlock",
+        "OneBlock",
+        "Earth",
+        "Roleplay",
+        "Prison",
+        "Factions",
+        "Anarchy",
+        "Pixelmon",
+        "Cobblemon",
+        "Horror",
+        "Parkour",
+        "PvP",
+        "BedWars",
+        "SkyWars",
+        "Hunger Games",
+        "Zombie Apocalypse",
+        "Custom World"
+      ],
+      "seed": true
+    },
+    "rust": {
+      "sizes": [
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4250,
+        4500,
+        5000,
+        5500,
+        6000
+      ],
+      "editors": [
+        "RustEdit",
+        "RustMaps",
+        "RustMapGen",
+        "MapRust"
+      ],
+      "seed": true
+    },
+    "anomalia": {
+      "plannedTools": [
+        "ANOMALIA’Z WORLD EDITOR",
+        "ANOMALIA’Z WORLD GENERATOR"
+      ],
+      "plannedFeatures": [
+        "Génération procédurale",
+        "Création et importation de cartes",
+        "Superficie",
+        "Seed",
+        "Biomes",
+        "Climat",
+        "Villes et villages",
+        "Routes et autoroutes",
+        "Montagnes",
+        "Forêts",
+        "Îles",
+        "Rivières",
+        "Lacs",
+        "Bunkers",
+        "Zones militaires",
+        "Zones industrielles",
+        "Zones contaminées",
+        "Points d'intérêt",
+        "Importation de modèles 3D",
+        "Exportation de cartes"
+      ]
+    }
+  },
+  "requestedAutomation": [
+    {
+      "name": "Synchronisation des catalogues",
+      "implementationVerified": false
+    },
+    {
+      "name": "Détection nouvelles cartes et mises à jour",
+      "implementationVerified": false
+    },
+    {
+      "name": "Installation cartes et dépendances",
+      "implementationVerified": false
+    },
+    {
+      "name": "Compatibilité versions et plateformes",
+      "implementationVerified": false
+    },
+    {
+      "name": "DLC et licences",
+      "implementationVerified": false
+    },
+    {
+      "name": "Importation de cartes",
+      "implementationVerified": false
+    },
+    {
+      "name": "Génération procédurale",
+      "implementationVerified": false
+    },
+    {
+      "name": "Sélection dashboard",
+      "implementationVerified": false
+    },
+    {
+      "name": "Sauvegarde et restauration",
+      "implementationVerified": false
+    },
+    {
+      "name": "Changement de carte",
+      "implementationVerified": false
+    },
+    {
+      "name": "Wipe complet ou sélectif",
+      "implementationVerified": false
+    },
+    {
+      "name": "Gestion mods",
+      "implementationVerified": false
+    },
+    {
+      "name": "Recherche et filtrage",
+      "implementationVerified": false
+    },
+    {
+      "name": "Superficies, images, descriptions et identifiants",
+      "implementationVerified": false
+    },
+    {
+      "name": "Statut disponibilité et cartes à venir",
+      "implementationVerified": false
+    }
+  ]
 }
