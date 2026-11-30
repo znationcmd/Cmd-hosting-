@@ -7,6 +7,7 @@ import {configureRental,rentalStatus,validateRentalPeriod} from './rental-policy
 export const MAX_PROFILES=10000; // operational anti-abuse ceiling, not a rental time quota
 // Catalogue capability is independent from whether CMD Hosting has installed/tested the game.
 const CROSSPLAY_RULES=Object.freeze({
+ 'anomalia':{state:'review',note:'Jeu Unreal Engine en développement ; serveur dédié officiel et crossplay à valider.'},
  'ark-asa':{state:'shared',note:'Serveur commun ; mods compatibles avec toutes les plateformes.'},
  'arma-reforger':{state:'shared',note:'Serveur commun ; scénario et mods compatibles.'},
  '7dtd':{state:'shared',maxSlots:8,note:'Crossplay : 8 slots maximum, EAC actif, réglages compatibles et sans mods non compatibles.'},
@@ -37,7 +38,7 @@ export const GAME_SUGGESTIONS=Object.freeze([
  ['conan-exiles','Conan Exiles'],['fs25','Farming Simulator 25'],['enshrouded','Enshrouded'],
  ['terraria','Terraria'],['factorio','Factorio'],['rust','Rust'],['vrising','V Rising'],
  ['sons-of-the-forest','Sons of the Forest'],['unturned','Unturned'],['core-keeper','Core Keeper'],
- ['anomalia','ANOMALIA PRIMEVAL OUTBOUNDUN']
+ ['anomalia','ANOMALIA’Z PRIGIMALIA']
 ].map(([key,name])=>({key,name,crossplay:catalogueRule(key).state==='shared',defaultPlatform:cataloguePlatform(key),compatibility:catalogueRule(key),installationVerified:false})));
 function fail(message){throw new Error(message)}
 function validString(s,min,max){return typeof s==='string'&&s.trim().length>=min&&s.trim().length<=max&&!/[\x00-\x1f<>]/.test(s)}
