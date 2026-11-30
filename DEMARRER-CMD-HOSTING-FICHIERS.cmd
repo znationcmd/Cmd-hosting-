@@ -28,6 +28,11 @@ if exist "%~dp0local-panel\updater.mjs" (
  if not errorlevel 1 node.exe "%~dp0local-panel\updater.mjs" auto
 )
 
+if exist "%~dp0scripts\Setup-CMDHostingWorker.ps1" (
+ echo [CMD Hosting] Verification et demarrage automatique du worker...
+ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Setup-CMDHostingWorker.ps1" -Auto
+)
+
 echo Choisir un mode :
 echo [1] PC uniquement - recommande
 echo [2] Reseau prive local Wi-Fi - pour ouvrir depuis un telephone sur le MEME reseau
