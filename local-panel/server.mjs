@@ -374,7 +374,12 @@ async function action(req,res,url){
   if(catalogueMap?.kind==='announced')throw bad(422,'Carte annoncée : disponibilité éditeur à confirmer avant installation.');
   if(spec.auto&&!spec.maps.includes(mapId))throw bad(422,'Sélectionne une carte officiellement intégrée.');
   if([...localInstallJobs.values()].some(j=>j.state==='installation')||activeSession()||gameProcessesRunning())throw bad(409,'Un serveur ou une installation est déjà actif.');
-  if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent.');
+  try{
+   if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent de cette version de CMD Hosting.');
+  }catch(e){
+   if(e.code==='ENOENT')throw bad(503,'Installateur Windows absent de cette version de CMD Hosting.');
+   throw e;
+  }
   const directory=path.join(installRoot,profile.id,profile.gameKey);
   try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
@@ -412,14 +417,20 @@ async function action(req,res,url){
   });
   child.stderr.resume();
   let spawnFailed=false;
-  child.once('error',e=>{spawnFailed=true;localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.code||'spawn failed'});});
+  child.once('error',e=>{
+   spawnFailed=true;
+   const error=e.code==='ENOENT'?'Windows PowerShell ou le dossier de l’installateur est introuvable.':e.message;
+   localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error});
+  });
   child.once('close',async code=>{
    if(spawnFailed)return;
    try{
-    if(code!==0)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
+    const startupFailed=code!==0&&job.stage===phases.startup;
+    if(code!==0&&!startupFailed)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
     const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
     if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');
     await lifetime.link(profile.id,directory);
+    if(startupFailed)throw Error('Fichiers validés et associés. Le démarrage a échoué (code '+code+').');
     localInstallJobs.set(profile.id,{state:spec.auto?'processus démarré selon le rapport local':'fichiers installés ; configuration requise',networkVerified:false});
    }catch(e){localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.message});}
   });
