@@ -1,0 +1,41 @@
+name: CMD Hosting - live rental navigation check
+on:
+  push:
+    paths: ['.github/workflows/cmd-hosting-live-rental-browser.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.58.2
+      - name: Check real desktop and mobile routes
+        shell: bash
+        run: |
+          cat > /tmp/check-rental.cjs <<'EOF'
+          const {chromium}=require(process.cwd()+'/node_modules/playwright-core');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            try{
+              for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+                const p=await browser.newPage({viewport});
+                const errors=[];
+                p.on('pageerror',e=>errors.push(e.message.slice(0,200)));
+                const r=await p.goto('https://cmd-hosting-web-production.up.railway.app/?ui=20261201#commande',{waitUntil:'domcontentloaded',timeout:30000});
+                if(!r.ok())throw Error('HTTP '+r.status());
+                await p.waitForTimeout(3000);
+                const result=await p.evaluate(()=>({nav:[...document.querySelectorAll('#cmdLiveNav15 button')].map(e=>e.textContent),heading:document.querySelector('#commande h2')?.textContent,form:!!document.querySelector('#orderform'),title:document.querySelector('#cmdTitle')?.textContent,oldMenu:[...document.querySelectorAll('#cmdPrimary button')].filter(e=>e.getClientRects().length).map(e=>e.textContent),hash:location.hash}));
+                console.log(JSON.stringify({viewport,result,errors}));
+                if(!result.nav.includes('Louer un serveur')||result.heading!=='Louer un serveur'||!result.form)throw Error('New rental interface not visible in fresh browser');
+                await p.close();
+              }
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          EOF
+          node /tmp/check-rental.cjs
