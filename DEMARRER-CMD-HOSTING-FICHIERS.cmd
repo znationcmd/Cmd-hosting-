@@ -33,6 +33,18 @@ if exist "%~dp0scripts\Setup-CMDHostingWorker.ps1" (
  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Setup-CMDHostingWorker.ps1" -Auto
 )
 
+if /I not "%~1"=="--advanced" (
+ if exist "%~dp0scripts\Start-CMDHostingLocalPanel.ps1" (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\Start-CMDHostingLocalPanel.ps1"
+  if errorlevel 1 (
+   echo Echec du demarrage automatique. Pour le diagnostic, relancer avec --advanced.
+   pause
+   exit /b 1
+  )
+  exit /b 0
+ )
+)
+
 set "CMD_FILES_LAN_INSTALL=0"
 echo Choisir un mode :
 echo [1] PC uniquement - recommande
