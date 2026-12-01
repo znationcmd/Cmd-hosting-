@@ -14,6 +14,8 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+function Install-Stage([string]$stage){[Console]::WriteLine('CMD_LOCAL_STAGE:'+ $stage)}
+Install-Stage 'preflight'
 if(!$AcceptPublisherTerms){throw 'Publisher license acceptance is required.'}
 $base=[IO.Path]::GetFullPath($InstallRoot).TrimEnd('\')
 if($base -notmatch '^[A-Za-z]:\\' -or $base -match '^[A-Za-z]:\\$' -or $base -match '(?i)^[a-z]:\\(Windows|Users|Program Files( \(x86\))?|ProgramData)(\\|$)'){throw 'Invalid dedicated local install root.'}
@@ -31,6 +33,7 @@ foreach($p in @($base,$tools,$steamDir,(Join-Path $base $ServerId),$dir)){
 }
 $running=@('DayZServer_x64','ArkAscendedServer','ShooterGameServer','ArmaReforgerServer','arma3server_x64','7DaysToDieServer','PalServer','PalServer-Win64-Shipping','FactoryServer','ConanSandboxServer','ConanSandboxServer-Win64-Shipping')
 if(@(Get-Process -Name $running -ErrorAction SilentlyContinue).Count){throw 'Stop the active dedicated server before installing another.'}
+Install-Stage 'steamcmd'
 $steam=Join-Path $steamDir 'steamcmd.exe'
 if(!(Test-Path -LiteralPath $steam -PathType Leaf)){
  New-Item -ItemType Directory -Force -Path $steamDir|Out-Null
@@ -47,6 +50,7 @@ if(!(Test-Path -LiteralPath $steam -PathType Leaf)){
 $installer=Join-Path $PSScriptRoot 'Install-CMDGameServer.ps1'
 $loginArgs=@{}
 if($SteamUser){$loginArgs=@{SteamUser=$SteamUser;InteractiveSteamLogin=$true}}
+Install-Stage 'game-download'
 & $installer -Game $names[$GameKey] -ServerId $ServerId -InstallRoot $base -SteamCmdPath $steam -Install -AcceptPublisherTerms @loginArgs
 $receipt=Get-Content -LiteralPath (Join-Path $dir 'cmdhosting-steam-validation.json') -Raw -Encoding UTF8|ConvertFrom-Json
 if($receipt.schema -ne 'cmd-hosting/steam-validation-v1' -or $receipt.steamValidated -ne $true){throw 'Steam validation receipt missing.'}
@@ -70,6 +74,7 @@ if($GameKey -eq 'dayz' -and (!$MapId -or $MapId -in @('chernarusplus','livonia',
 $terrainArgs=''
 if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
  if(!$SteamUser){throw 'A licensed Steam account is required for DayZ Workshop; choose it before installation.'}
+ Install-Stage 'workshop'
  $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser
 }
 $mods=@($ModIdList -split ',' | Where-Object {$_})
@@ -77,11 +82,13 @@ if($GameKey -eq 'dayz' -and $mods.Count){
  if(!$SteamUser){throw 'DayZ Workshop needs a licensed Steam account.'}
  $extra=@($mods|Where-Object {$terrainArgs -notmatch ('@CMD_'+[regex]::Escape([string]$_)+'(?:;|"$)')})
  if($extra.Count){
+  Install-Stage 'workshop'
   $extraArgs=& (Join-Path $PSScriptRoot 'Sync-CMDDayZWorkshop.ps1') -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser -ModIdList ($extra -join ',') -InteractiveSteamLogin
   $parts=@(@($terrainArgs,$extraArgs)|Where-Object {$_}|ForEach-Object {$_.Trim() -replace '^[-]mod="','' -replace '"$',''})
   $terrainArgs='-mod="'+($parts -join ';')+'"'
  }
 }
+Install-Stage 'configuration'
 $configurator=Join-Path $PSScriptRoot 'Configure-CMDGameContent.ps1'
 & $configurator -GameKey $GameKey -ServerId $ServerId -ServerRoot $dir -MapId $MapId -ModIds $mods -CustomMapValue $CustomMapValue -Slots $Slots -Platform $Platform -Apply -PublisherEntitlementApproved:$PublisherEntitlementApproved
 if($GameKey -eq 'dayz' -and $terrainArgs){
@@ -112,10 +119,12 @@ $argsLine=switch($GameKey){
  '7dtd'{'-configfile=cmdhosting-serverconfig.xml -dedicated -batchmode -nographics'}
  default{ $launch=Get-Content -LiteralPath (Join-Path $dir 'cmdhosting-launch.json') -Raw -Encoding UTF8|ConvertFrom-Json; @($launch.arguments) -join ' ' }
 }
+Install-Stage 'startup'
 $proc=Start-Process -FilePath $exe -ArgumentList $argsLine -WorkingDirectory $dir -PassThru
 Start-Sleep -Seconds 8
 $proc.Refresh()
 if($proc.HasExited){throw ('Dedicated server exited during startup: '+$proc.ExitCode)}
 $runtime=@{schema='cmd-hosting/runtime-start-v1';serverId=$ServerId;gameKey=$GameKey;processId=$proc.Id;startedAt=(Get-Date).ToUniversalTime().ToString('o');processAliveAfter8Seconds=$true;networkVerified=$false;playerJoinVerified=$false}
 [IO.File]::WriteAllText((Join-Path $dir 'cmdhosting-runtime-start.json'),($runtime|ConvertTo-Json),$utf8)
+Install-Stage 'runtime-verified'
 Write-Host 'Dedicated process started. Internet access and player join remain unverified.'
