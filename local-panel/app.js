@@ -3,6 +3,33 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let token='',servers=[],current=null,folder='',editing='';
+
+// Remember the non-secret Steam account name on this browser only.
+// SteamCMD owns its own authentication cache; never store passwords or Steam Guard codes.
+const steamAccountKey='cmdhosting.local.steamAccount.v1';
+let rememberedSteamAccount='';
+function validSteamAccount(value){return /^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(value)&&value.toLowerCase()!=='anonymous'}
+function savedSteamAccount(){
+ try{const value=localStorage.getItem(steamAccountKey)||'';if(validSteamAccount(value))rememberedSteamAccount=value}catch{}
+ return rememberedSteamAccount;
+}
+function chooseSteamAccount(change=false){
+ const saved=savedSteamAccount();
+ if(saved&&!change)return saved;
+ const input=prompt('Nom de connexion du compte Steam possédant DayZ (pas le pseudo public, ni le mot de passe).',saved);
+ if(input===null)return null;
+ const value=input.trim();
+ if(!validSteamAccount(value))throw Error('Nom de connexion Steam valide requis.');
+ rememberedSteamAccount=value;
+ try{localStorage.setItem(steamAccountKey,value)}catch{}
+ updateSteamAccountLabel();
+ return value;
+}
+function updateSteamAccountLabel(){
+ const node=$('steamAccountLabel');
+ if(node)node.textContent=savedSteamAccount()?'Compte Steam mémorisé : '+savedSteamAccount():'Compte Steam non renseigné';
+}
+
 function element(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 function show(id,active){$(id).hidden=!active}
 function notice(message,error=false){const n=$('alert');n.textContent=message;n.className=error?'error':'good';}
@@ -233,10 +260,8 @@ $('createDayz').onclick=()=>safe(async()=>{
  const slots=Number($('dayzSlots').value);
  if(!Number.isInteger(slots)||slots<4||slots>100||slots%2!==0)throw Error('Choisis 4, 6, 8, 10… jusqu’à 100 slots.');
  if(!confirm('Installer le vrai serveur DayZ PC gratuit avec '+slots+' slots sur CET ordinateur ? Confirme aussi dans la fenêtre Windows.'))return;
- const user=prompt('Nom de compte Steam disposant de DayZ (jamais le mot de passe).','');
- if(user===null)return;
- const steamUser=user.trim();
- if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
+ const steamUser=chooseSteamAccount();
+ if(steamUser===null)return;
  $('createDayz').disabled=true;
  const result=await api('/api/install/dayz',{method:'POST',headers:{'content-type':'application/json'},
   body:JSON.stringify({confirmed:true,publisherTermsAccepted:true,slots,steamUser})});
@@ -354,9 +379,8 @@ async function installRental(item,install){
     }
     let modIds=[],customMapValue='',steamUser='';
     if(item.gameKey==='dayz'){
-     const user=prompt('Nom de compte Steam possédant DayZ (jamais le mot de passe). La connexion anonyme est refusée par Steam.','');
-     if(user===null)return;steamUser=user.trim();
-     if(steamUser.toLowerCase()==='anonymous'||!/^[A-Za-z0-9_][A-Za-z0-9_.-]{1,63}$/.test(steamUser))throw Error('Compte Steam disposant de DayZ requis.');
+     steamUser=chooseSteamAccount();
+     if(steamUser===null)return;
      const ids=prompt('IDs des mods Steam Workshop supplémentaires, séparés par des virgules (facultatif)','');
      if(ids===null)return;modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
     }
@@ -550,3 +574,7 @@ setInterval(()=>{if(!$('workspace').hidden && token)void refreshDayzInstall().ca
 // Show the five requested CMD profiles before the general game catalogue form.
 // Rental first; previous configuration tools are retained under advanced settings.
 setInterval(()=>{if(!$('workspace').hidden&&token)void refreshProfiles().catch(()=>{})},20000);
+
+$('changeSteamAccount')?.addEventListener('click',()=>safe(async()=>{chooseSteamAccount(true);}));
+$('forgetSteamAccount')?.addEventListener('click',()=>{rememberedSteamAccount='';try{localStorage.removeItem(steamAccountKey)}catch{}updateSteamAccountLabel();});
+updateSteamAccountLabel();
