@@ -44,7 +44,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          foreach ($file in @('scripts/CMDHostingRentalWorkerV2.ps1','scripts/Configure-CMDGameContent.ps1','scripts/Install-CMDGameServer.ps1','scripts/Installer-DayZ-PC-1-clic.ps1','scripts/Installer-CMDGame-Local.ps1','scripts/Install-CMDDayZTerrain.ps1','scripts/Sync-CMDDayZWorkshop.ps1','scripts/Sync-CMDLocalWorlds.ps1','scripts/Install-CMDOfficialDayZMission.ps1','scripts/Setup-CMDHostingWorker.ps1')) {
+          foreach ($file in @('scripts/CMDHostingRentalWorkerV2.ps1','scripts/Configure-CMDGameContent.ps1','scripts/Install-CMDGameServer.ps1','scripts/Installer-DayZ-PC-1-clic.ps1','scripts/Installer-CMDGame-Local.ps1','scripts/Install-CMDDayZTerrain.ps1','scripts/Sync-CMDDayZWorkshop.ps1','scripts/Sync-CMDLocalWorlds.ps1','scripts/Install-CMDOfficialDayZMission.ps1','scripts/Setup-CMDHostingWorker.ps1','scripts/Start-CMDHostingLocalPanel.ps1')) {
             $errors = $null
             $tokens = $null
             [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file),[ref]$tokens,[ref]$errors)
