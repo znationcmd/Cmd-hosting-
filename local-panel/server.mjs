@@ -398,17 +398,30 @@ async function action(req,res,url){
    if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
    args.push('-PublisherEntitlementApproved');
   }
-  localInstallJobs.set(profile.id,{state:'installation',at:new Date().toISOString()});
-  const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:'inherit'});
-  child.once('error',e=>localInstallJobs.set(profile.id,{state:'erreur',error:e.code||'spawn failed'}));
-  child.once('exit',async code=>{
+  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté'};
+  const job={state:'installation',stage:phases.preflight,at:new Date().toISOString()};
+  localInstallJobs.set(profile.id,job);
+  const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:['inherit','pipe','pipe']});
+  // Only accept known phase identifiers, never expose arbitrary installer output or credentials.
+  let pending='';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data',chunk=>{
+   pending+=chunk;
+   const lines=pending.split(/\r?\n/);pending=lines.pop().slice(-1024);
+   for(const line of lines){const match=/^CMD_LOCAL_STAGE:([a-z-]+)$/.exec(line.trim());if(match&&Object.hasOwn(phases,match[1]))job.stage=phases[match[1]];}
+  });
+  child.stderr.resume();
+  let spawnFailed=false;
+  child.once('error',e=>{spawnFailed=true;localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.code||'spawn failed'});});
+  child.once('close',async code=>{
+   if(spawnFailed)return;
    try{
-    if(code!==0)throw Error('Installation interrompue (code '+code+').');
+    if(code!==0)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
     const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
     if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');
     await lifetime.link(profile.id,directory);
     localInstallJobs.set(profile.id,{state:spec.auto?'processus démarré selon le rapport local':'fichiers installés ; configuration requise',networkVerified:false});
-   }catch(e){localInstallJobs.set(profile.id,{state:'erreur',error:e.message});}
+   }catch(e){localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.message});}
   });
   return reply(res,202,{requested:true,state:'installation',autoStart:spec.auto,networkVerified:false});
  }
