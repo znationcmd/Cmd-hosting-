@@ -340,7 +340,7 @@ async function action(req,res,url){
   const saved=await lifetime.rentalView(),available=await listed();
   return reply(res,200,{profiles:saved.map(p=>({...p,linkedFilesAvailable:available.some(x=>x.id===p.id),
    gameInstalledVerified:available.some(x=>x.id===p.id&&x.installed),runningVerified:false,
-   installer:localInstallGames[p.gameKey]||null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:mayInstallFromRequest(req)})),
+   installer:localInstallGames[p.gameKey]||null,expectedDirectory:localInstallGames[p.gameKey]?path.join(installRoot,p.id,p.gameKey):null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:mayInstallFromRequest(req)})),
    oneGameRunningAtATime:true,autoDelete:false,expiryDays:null,
    rentalPeriodsDays:[3,30,90,365],rentalExpiryAction:'suspend-without-deletion',dataRetention:'until-owner-explicit-deletion',billingConnected:false,
    serverCreatedDoesNotMeanInstalled:true});
@@ -440,10 +440,28 @@ async function action(req,res,url){
   const data=await jsonBody(req,4096);
   if(!validId(data.id)||typeof data.directory!=='string'||data.directory.length>800)
    throw bad(400,'Dossier invalide.');
+  const profile=(await lifetime.list()).find(p=>p.id===data.id);
+  if(!profile)throw bad(404,'Profil inconnu.');
+  if(localInstallJobs.get(profile.id)?.state==='installation')throw bad(409,'Installation en cours : les fichiers seront associés automatiquement après validation.');
   const physical=path.resolve(data.directory);
   if(!within(installRoot,physical)||physical===installRoot)
    throw bad(403,'Choisis un dossier de serveur sous CMD-Servers.');
-  await pathChecked(physical,'',{dir:true});
+  try{
+   await pathChecked(physical,'',{dir:true});
+   const canonical=await realpath(physical),root=await realpath(installRoot);
+   if(!within(root,canonical)||canonical===root)throw bad(403,'Dossier réel hors de CMD-Servers.');
+  }catch(e){if(e.code==='ENOENT')throw bad(404,'Dossier introuvable : '+physical+'. Termine le téléchargement du jeu avant de l’associer.');throw e}
+  if(localInstallGames[profile.gameKey]){
+   const spec=profiles[profile.gameKey];
+   if(spec?.landmark){
+    try{if(!(await lstat(await pathChecked(physical,normRel(spec.landmark)))).isFile())throw bad(409,'Exécutable du jeu absent.');}
+    catch(e){if(e.code==='ENOENT')throw bad(409,'Installation incomplète : exécutable du jeu absent.');throw e}
+   }
+   if(path.resolve(installRoot,profile.id,profile.gameKey).toLowerCase()===physical.toLowerCase()){
+    try{const receipt=JSON.parse(await readFile(await pathChecked(physical,'cmdhosting-steam-validation.json'),'utf8'));if(receipt.steamValidated!==true)throw Error('not validated');}
+    catch{throw bad(409,'Installation CMD Hosting non validée par SteamCMD. Termine le téléchargement avant association.');}
+   }
+  }
   const existing=(await lifetime.list()).filter(p=>p.directory&&p.id!==data.id);
   if(existing.some(p=>path.resolve(p.directory).toLowerCase()===physical.toLowerCase()))
    throw bad(409,'Ce dossier appartient déjà à un autre serveur : chaque monde doit avoir ses sauvegardes séparées.');
