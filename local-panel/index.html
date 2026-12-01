@@ -20,6 +20,7 @@
 <section id="lifetimeServers" class="cmdProfiles lifetimeServers" aria-label="Louer un serveur">
  <div class="blockTitle"><h3>Louer un serveur</h3><button type="button" id="refreshLifetime" class="quiet">↻</button></div>
  <p class="muted">Choisis ton jeu, ta carte et tes slots. Lance ensuite l’installation officielle sur ton PC.</p>
+ <div class="tile"><p id="steamAccountLabel">Compte Steam non renseigné</p><div class="tools"><button id="changeSteamAccount" type="button" class="quiet">Compte Steam</button><button id="forgetSteamAccount" type="button" class="quiet">Oublier le compte</button></div><small>Le nom de connexion est mémorisé sur ce navigateur. Steam gère lui-même le mot de passe et Steam Guard.</small></div>
  <form id="createLifetimeForm" class="register lifetimeCreate">
   <label>1. Choisir le jeu<input id="lifetimeGameName" list="lifetimeGames" required minlength="2" maxlength="120" placeholder="DayZ PC, ARK, Palworld, ANOMALIA’Z…" autocomplete="off"></label>
   <datalist id="lifetimeGames"></datalist>
