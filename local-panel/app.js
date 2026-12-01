@@ -440,7 +440,7 @@ async function refreshLifetime(onlyChanged=false){
   const link=element('button','quiet',item.directory?'Changer le dossier':'Associer les fichiers');
   link.type='button';
   link.onclick=()=>safe(async()=>{
-   const hint=item.directory||'C:\\CMD-Servers\\MonServeur\\jeu';
+   const hint=item.directory||item.expectedDirectory||'';
    const directory=prompt('Dossier réel du serveur dédié sur CE PC Windows. Doit exister et rester distinct des autres mondes.',hint);
    if(directory===null)return;
    await api('/api/library/profiles/link',{method:'POST',headers:{'content-type':'application/json'},
@@ -448,7 +448,7 @@ async function refreshLifetime(onlyChanged=false){
    await refreshLifetime();await refresh();
    notice('Fichiers locaux liés. Le jeu ne sera pas démarré sans validation de son exécutable.');
   });
-  if(!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname))link.disabled=true;
+  if(item.installJob?.state==='installation'||!['localhost','127.0.0.1','::1','[::1]'].includes(location.hostname))link.disabled=true;
   const openFiles=element('button','quiet','Fichiers / Mods');
   openFiles.type='button';openFiles.disabled=!item.linkedFilesAvailable;
   openFiles.onclick=()=>safe(async()=>{
@@ -482,7 +482,7 @@ async function refreshLifetime(onlyChanged=false){
   if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.stage?' — '+item.installJob.stage:'')+(item.installJob.error?' — '+item.installJob.error:'')));
   actions.append(profileButton);if(item.gameInstalledVerified)actions.append(openFiles);
   const advanced=element('details','');advanced.append(element('summary','','Gestion avancée'),edit,link,remove);actions.append(advanced);
-  card.append(title,sub,flag,state,actions);panel.append(card);
+  card.append(title,sub,flag,state);if(item.expectedDirectory&&!item.directory)card.append(element('p','muted','Dossier prévu : '+item.expectedDirectory+' (créé pendant le téléchargement).'));card.append(actions);panel.append(card);
  }
 }
 $('createLifetimeForm').addEventListener('submit',event=>{
