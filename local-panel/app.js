@@ -479,6 +479,23 @@ async function refreshLifetime(onlyChanged=false){
    install.onclick=()=>safe(()=>installRental(item,install));
    actions.append(install);
   }
+  if(item.dayzStartAllowed){
+   const start=element('button','primary','Démarrer DayZ');
+   start.type='button';
+   start.disabled=['démarrage','processus-actif'].includes(item.launchState?.state);
+   start.onclick=()=>safe(async()=>{
+    start.disabled=true;
+    try{
+     await api('/api/library/profiles/start',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({id:item.id})});
+     await refreshLifetime();
+     notice('Processus DayZ lancé. La connexion en jeu reste à vérifier.');
+    }finally{start.disabled=false;}
+   });
+   actions.append(start);
+  }
+  if(item.launchState)card.append(element('p','muted','DayZ · '+item.launchState.state+
+   (item.launchState.error?' — '+item.launchState.error:'')));
   if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.stage?' — '+item.installJob.stage:'')+(item.installJob.error?' — '+item.installJob.error:'')));
   actions.append(profileButton);if(item.gameInstalledVerified)actions.append(openFiles);
   const advanced=element('details','');advanced.append(element('summary','','Gestion avancée'),edit,link,remove);actions.append(advanced);

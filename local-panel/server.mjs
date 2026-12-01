@@ -9,7 +9,7 @@ import http from 'node:http';
 import {spawn} from 'node:child_process';
 import {PROFILES,knownProfile,profileChecks,prepareProfile} from './game-profiles.mjs';
 import {lifetimeRegistry,GAME_SUGGESTIONS} from './persistent-profiles.mjs';
-import {gameProcessesRunning} from './exclusive-game-lock.mjs';
+import {acquireGameLock,gameProcessesRunning,releaseGameLock} from './exclusive-game-lock.mjs';
 import {togglePalworldModSettings} from './palworld-mod-settings.mjs';
 import {listSteamPalworldMods,importSteamPalworldMod} from './palworld-steam-library.mjs';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -340,6 +340,8 @@ async function action(req,res,url){
   const saved=await lifetime.rentalView(),available=await listed();
   return reply(res,200,{profiles:saved.map(p=>({...p,linkedFilesAvailable:available.some(x=>x.id===p.id),
    gameInstalledVerified:available.some(x=>x.id===p.id&&x.installed),runningVerified:false,
+   dayzStartAllowed:p.gameKey==='dayz'&&available.some(x=>x.id===p.id&&x.installed)&&mayInstallFromRequest(req),
+   launchState:p.gameKey==='dayz'?profileSessions.get(p.id)||null:null,
    installer:localInstallGames[p.gameKey]||null,expectedDirectory:localInstallGames[p.gameKey]?path.join(installRoot,p.id,p.gameKey):null,installJob:localInstallJobs.get(p.id)||null,localInstallAllowed:mayInstallFromRequest(req)})),
    oneGameRunningAtATime:true,autoDelete:false,expiryDays:null,
    rentalPeriodsDays:[3,30,90,365],rentalExpiryAction:'suspend-without-deletion',dataRetention:'until-owner-explicit-deletion',billingConnected:false,
@@ -374,7 +376,12 @@ async function action(req,res,url){
   if(catalogueMap?.kind==='announced')throw bad(422,'Carte annoncée : disponibilité éditeur à confirmer avant installation.');
   if(spec.auto&&!spec.maps.includes(mapId))throw bad(422,'Sélectionne une carte officiellement intégrée.');
   if([...localInstallJobs.values()].some(j=>j.state==='installation')||activeSession()||gameProcessesRunning())throw bad(409,'Un serveur ou une installation est déjà actif.');
-  if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent.');
+  try{
+   if(!(await stat(localInstaller)).isFile())throw bad(503,'Installateur Windows absent de cette version de CMD Hosting.');
+  }catch(e){
+   if(e.code==='ENOENT')throw bad(503,'Installateur Windows absent de cette version de CMD Hosting.');
+   throw e;
+  }
   const directory=path.join(installRoot,profile.id,profile.gameKey);
   try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
@@ -412,18 +419,89 @@ async function action(req,res,url){
   });
   child.stderr.resume();
   let spawnFailed=false;
-  child.once('error',e=>{spawnFailed=true;localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.code||'spawn failed'});});
+  child.once('error',e=>{
+   spawnFailed=true;
+   const error=e.code==='ENOENT'?'Windows PowerShell ou le dossier de l’installateur est introuvable.':e.message;
+   localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error});
+  });
   child.once('close',async code=>{
    if(spawnFailed)return;
    try{
-    if(code!==0)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
+    const startupFailed=code!==0&&job.stage===phases.startup;
+    if(code!==0&&!startupFailed)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
     const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
     if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');
     await lifetime.link(profile.id,directory);
+    if(startupFailed)throw Error('Fichiers validés et associés. Le démarrage a échoué (code '+code+').');
     localInstallJobs.set(profile.id,{state:spec.auto?'processus démarré selon le rapport local':'fichiers installés ; configuration requise',networkVerified:false});
    }catch(e){localInstallJobs.set(profile.id,{state:'erreur',stage:job.stage,error:e.message});}
   });
   return reply(res,202,{requested:true,state:'installation',autoStart:spec.auto,networkVerified:false});
+ }
+ if(route==='/api/library/profiles/start'&&method==='POST'){
+  if(!mayInstallFromRequest(req))throw bad(403,'Démarrage autorisé sur le PC hôte ou depuis le Wi-Fi privé autorisé.');
+  const data=await jsonBody(req,2048);
+  if(!validId(data.id))throw bad(400,'Identifiant de profil invalide.');
+  const profile=(await lifetime.list()).find(p=>p.id===data.id);
+  if(!profile)throw bad(404,'Profil inconnu.');
+  if(profile.gameKey!=='dayz'||!profile.directory)throw bad(409,'Associe d’abord une installation DayZ existante.');
+  const directory=await pathChecked(profile.directory,'',{dir:true}).catch(e=>{
+   if(e.code==='ENOENT')throw bad(409,'Le dossier DayZ associé est introuvable.');
+   throw e;
+  });
+  if(!within(await realpath(installRoot),directory))throw bad(403,'Dossier réel hors de CMD-Servers.');
+  let executable,modIds=[];
+  try{
+   executable=await pathChecked(directory,'DayZServer_x64.exe');
+   if(!(await lstat(executable)).isFile())throw bad(409,'Exécutable DayZ absent.');
+   const cfg=await readFile(await pathChecked(directory,'serverDZ.cfg'),'utf8');
+   const mission=/\btemplate\s*=\s*"([a-z0-9_.-]+)"/i.exec(cfg)?.[1];
+   if(!mission||mission==='.'||mission==='..')throw bad(409,'La mission DayZ configurée est introuvable.');
+   await pathChecked(directory,'mpmissions/'+mission+'/init.c');
+   await pathChecked(directory,'mpmissions/'+mission+'/db/types.xml');
+   try{
+    const workshop=JSON.parse(await readFile(await pathChecked(directory,'cmdhosting-workshop.json'),'utf8'));
+    if(workshop.schema!=='cmd-hosting/dayz-workshop-v1'||workshop.serverId!==profile.id||
+     !Array.isArray(workshop.modIds)||workshop.modIds.length>100||
+     workshop.modIds.some(id=>typeof id!=='string'||!/^[1-9]\d{0,12}$/.test(id)))
+     throw bad(409,'La configuration Workshop de ce profil est invalide.');
+    modIds=workshop.modIds;
+   }catch(e){if(e.code!=='ENOENT')throw e;}
+   if(mission.toLowerCase()==='dayzoffline.lux'&&
+    !['1559212036','2545327648','3371742728'].every(id=>modIds.includes(id)))
+    throw bad(409,'Lux Redux requiert la carte et ses dépendances Workshop dans la configuration de ce serveur.');
+   for(const id of modIds){
+    if(!(await stat(path.join(directory,'@CMD_'+id,'addons'))).isDirectory())
+     throw bad(409,'Dossier addons Workshop absent.');
+   }
+  }catch(e){
+   if(e.code==='ENOENT')throw bad(409,'Installation DayZ incomplète. Vérifie l’exécutable, la mission et les mods Workshop.');
+   if(e instanceof SyntaxError)throw bad(409,'La configuration Workshop de ce profil est illisible.');
+   throw e;
+  }
+  if(activeSession()||[...localInstallJobs.values()].some(j=>j.state==='installation'))
+   throw bad(409,'Un serveur ou une installation est déjà actif.');
+  profileSessions.set(profile.id,{state:'démarrage'});
+  let locked=false;
+  try{
+   await acquireGameLock('dayz');
+   locked=true;
+   const args=['-config=serverDZ.cfg','-port=2302','-profiles=profiles','-dologs','-adminlog','-netlog'];
+   if(modIds.length)args.push('-mod='+modIds.map(id=>'@CMD_'+id).join(';'));
+   const child=spawn(executable,args,{cwd:directory,stdio:'ignore',windowsHide:false});
+   const finish=async (state,error)=>{
+    try{await releaseGameLock()}catch(e){console.error(e.message)}
+    profileSessions.set(profile.id,{state,error});
+   };
+   child.once('exit',code=>void finish(code===0?'arrêté':'erreur',code===0?undefined:'DayZ s’est arrêté (code '+code+').'));
+   await new Promise((resolve,reject)=>{child.once('spawn',resolve);child.once('error',reject);});
+   profileSessions.set(profile.id,{state:'processus-actif',pid:child.pid});
+   return reply(res,202,{requested:true,gameRunningVerified:false,publiclyReachableVerified:false});
+  }catch(e){
+   if(locked)await releaseGameLock();
+   profileSessions.set(profile.id,{state:'erreur',error:e.code==='ENOENT'?'Exécutable DayZ introuvable au lancement.':e.message});
+   throw bad(409,profileSessions.get(profile.id).error);
+  }
  }
  if(route==='/api/library/profiles/rental'&&method==='POST'){
   const data=await jsonBody(req,2048);
