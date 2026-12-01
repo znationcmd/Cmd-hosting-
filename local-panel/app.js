@@ -402,8 +402,12 @@ async function installRental(item,install){
     notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
     }finally{if(install)install.disabled=false;}
 }
-async function refreshLifetime(){
+let lifetimeFingerprint='';
+async function refreshLifetime(onlyChanged=false){
  const result=await api('/api/library/profiles');
+ const fingerprint=JSON.stringify(result.profiles);
+ if(onlyChanged&&fingerprint===lifetimeFingerprint)return;
+ lifetimeFingerprint=fingerprint;
  lifetimeCache=result.profiles;
  const panel=$('lifetimeList');panel.replaceChildren();
  $('lifetimeSummary').textContent=result.profiles.length+
@@ -418,7 +422,7 @@ async function refreshLifetime(){
    (item.map?' · '+item.map:''));
   const flag=element('span','tag '+(item.gameInstalledVerified?'online':'offline'),
    item.gameInstalledVerified?'BINAIRE DÉTECTÉ':'PROFIL CONSERVÉ');
-  const state=element('p','muted',item.gameInstalledVerified?
+  const state=element('p','muted',item.installJob?.state==='installation'?'Installation en cours : vérifie la fenêtre SteamCMD si une connexion est demandée.':item.gameInstalledVerified?
    'Installation associée ; lancement/ports/joueurs non vérifiés.':
    item.linkedFilesAvailable?'Dossier lié · fichiers du jeu non validés':
    'Non installé : télécharge d’abord le serveur dédié officiel sur la machine.');
@@ -470,12 +474,12 @@ async function refreshLifetime(){
    $('profileWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
   });
   if(item.installer&&!item.directory){
-   const install=element('button','primary',item.installer.auto?'Installer et démarrer':'Installer les fichiers officiels');
+   const install=element('button','primary',item.installJob?.state==='installation'?'Installation en cours…':item.installer.auto?'Installer et démarrer':'Installer les fichiers officiels');
    install.type='button';install.disabled=!item.localInstallAllowed||item.installJob?.state==='installation';
    install.onclick=()=>safe(()=>installRental(item,install));
    actions.append(install);
   }
-  if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.error?' — '+item.installJob.error:'')));
+  if(item.installJob)card.append(element('p','muted','Installation : '+item.installJob.state+(item.installJob.stage?' — '+item.installJob.stage:'')+(item.installJob.error?' — '+item.installJob.error:'')));
   actions.append(profileButton);if(item.gameInstalledVerified)actions.append(openFiles);
   const advanced=element('details','');advanced.append(element('summary','','Gestion avancée'),edit,link,remove);actions.append(advanced);
   card.append(title,sub,flag,state,actions);panel.append(card);
@@ -578,3 +582,5 @@ setInterval(()=>{if(!$('workspace').hidden&&token)void refreshProfiles().catch((
 $('changeSteamAccount')?.addEventListener('click',()=>safe(async()=>{chooseSteamAccount(true);}));
 $('forgetSteamAccount')?.addEventListener('click',()=>{rememberedSteamAccount='';try{localStorage.removeItem(steamAccountKey)}catch{}updateSteamAccountLabel();});
 updateSteamAccountLabel();
+
+setInterval(()=>{if(!$('workspace').hidden&&token)void refreshLifetime(true).catch(()=>{})},5000);
