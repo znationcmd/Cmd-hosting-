@@ -85,7 +85,7 @@ try{
    if($SteamUser -eq 'anonymous'){throw 'A named Steam account is required for interactive login.'}
    $cli=@('+@ShutdownOnFailedCommand','1','+@sSteamCmdForcePlatformType','windows','+force_install_dir',('"' + $dest + '"'),'+login',$SteamUser,'+app_update',$item.app,'validate','+quit')
    Write-Host 'Complete Steam password / Steam Guard only in the local Valve SteamCMD window.'
-   $process=Start-Process -FilePath $steam -ArgumentList $cli -WorkingDirectory (Split-Path -Parent $steam) -Wait -PassThru
+   $process=Start-Process -FilePath $steam -ArgumentList $cli -WorkingDirectory (Split-Path -Parent $steam) -WindowStyle Normal -Wait -PassThru
    $steamExit=$process.ExitCode
    $steamOutput=@()
   }else{
