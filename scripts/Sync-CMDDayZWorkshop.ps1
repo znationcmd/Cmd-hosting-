@@ -25,7 +25,7 @@ try{
   if(Get-Process -Name DayZServer_x64 -ErrorAction SilentlyContinue){throw 'DayZ started; update deferred.'}
   $cli=@('+@ShutdownOnFailedCommand','1','+force_install_dir',('"' + $root + '"'),'+login',$SteamUser,'+workshop_download_item','221100',$id,'validate','+quit')
   if(!$InteractiveSteamLogin){$cli=@('+@NoPromptForPassword','1')+$cli}
-  $proc=Start-Process -FilePath $steam -ArgumentList $cli -WorkingDirectory (Split-Path -Parent $steam) -Wait -PassThru
+  $proc=Start-Process -FilePath $steam -ArgumentList $cli -WorkingDirectory (Split-Path -Parent $steam) -WindowStyle Normal -Wait -PassThru
   if($proc.ExitCode -ne 0){throw ('Steam Workshop download failed: '+$id+'; local Steam login may be required.')}
   $source=$null
   foreach($p in @((Join-Path $root ('steamapps\workshop\content\221100\'+$id)),(Join-Path (Split-Path -Parent $steam) ('steamapps\workshop\content\221100\'+$id)))){
