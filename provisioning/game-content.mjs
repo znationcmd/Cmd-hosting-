@@ -16,6 +16,7 @@ const CATALOG=Object.freeze({
      published("namalsk-hardcore","Namalsk Hardcore",{mission:"hardcore.namalsk",requiredModIds:["2289456201","2289461232"]}),
      published("deerisle","Deer Isle",{mission:"empty.deerisle",requiredModIds:["1559212036","1602372402"]}),
      published("takistan-plus","Takistan Plus",{mission:"Offline.TakistanPlus",requiredModIds:["1559212036","2545327648","2563233742"]}),
+     published("the-moon","The Moon",{missionRequired:true,requiredModIds:["3853328683"]}),
      published("lux-redux","Lux Redux",{mission:"dayzOffline.Lux",requiredModIds:["1559212036","2545327648","3371742728"]})],
    defaultMap:"chernarusplus",modIdKind:"steam_221100"},
  "ark-asa":{aliases:["ark-survival-ascended","ark"],platforms:["pc","crossplay"],installer:"steamcmd",mods:"curseforge-asa",

@@ -813,7 +813,7 @@ async function action(req,res,url){
   let folders=[];try{folders=await readdir(await pathChecked(instance.root,'mpmissions',{dir:true}),{withFileTypes:true})}catch{}
   const choices=[];
   for(const entry of folders.filter(x=>x.isDirectory()&&!x.isSymbolicLink())){
-   const n=entry.name;if(!/^dayzOffline\.[A-Za-z0-9_-]+$/i.test(n))continue;
+   const n=entry.name;if(!/^[A-Za-z0-9_-]{1,64}\.[A-Za-z0-9_-]{1,64}$/.test(n))continue;
    const relMission='mpmissions/'+n;
    try{await pathChecked(instance.root,relMission+'/init.c');await pathChecked(instance.root,relMission+'/db/types.xml');
     choices.push({id:n,label:n,installed:true});
@@ -827,7 +827,7 @@ async function action(req,res,url){
   if(instance.game!=='dayz')throw bad(422,'Changement de mission disponible uniquement pour DayZ');
   const data=await jsonBody(req);
   if(data.confirmStopped!==true)throw bad(400,'Confirme que le serveur DayZ est arrêté');
-  if(typeof data.map!=='string'||!/^dayzOffline\.[A-Za-z0-9_-]+$/i.test(data.map))throw bad(400,'Carte invalide');
+  if(typeof data.map!=='string'||!/^[A-Za-z0-9_-]{1,64}\.[A-Za-z0-9_-]{1,64}$/.test(data.map))throw bad(400,'Carte invalide');
   const mapDir='mpmissions/'+data.map;
   await pathChecked(instance.root,mapDir+'/init.c');
   await pathChecked(instance.root,mapDir+'/db/types.xml');
