@@ -44,7 +44,10 @@ $maps=@{
 }
 $defaults=@{dayz='chernarusplus';'ark-asa'='the-island';'arma-reforger'='everon-conflict';'7dtd'='navezgane';palworld='existing-world'}
 if(!$MapId){$MapId=$defaults[$GameKey]}
-if($MapId -eq 'community'){
+if($GameKey -eq 'dayz' -and $MapId -eq 'the-moon'){
+ if($CustomMapValue -notmatch '^[A-Za-z0-9_-]+[.]moon$'){throw 'Verified The Moon mission name is required.'}
+ $mapValue=$CustomMapValue
+}elseif($MapId -eq 'community'){
  if(!$ModIds.Count){throw 'Community map requires its publisher mod IDs.'}
  if($GameKey -eq 'arma-reforger' -and $CustomMapValue -match '^\{[0-9A-Fa-f]{16}\}Missions/[A-Za-z0-9_./ -]+\.conf$' -and $CustomMapValue -notmatch '\.\.'){$mapValue=$CustomMapValue}
  elseif($GameKey -eq 'ark-asa' -and $CustomMapValue -match '^[A-Za-z0-9_]{2,100}$'){$mapValue=$CustomMapValue}

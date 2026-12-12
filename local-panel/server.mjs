@@ -36,7 +36,7 @@ const mapCatalogue=mapRegistry.games;
 const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
- dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux']},
+ dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux','the-moon']},
  'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','astraeos','lost-colony','community']},
  'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm','kolguyev-gm','everon-north-conflict','community']},
  '7dtd':{auto:true,maps:['navezgane','random-world']},
@@ -371,7 +371,8 @@ async function action(req,res,url){
   if(!Number.isInteger(profile.slots)||profile.slots<4||profile.slots>100||profile.slots%2)throw bad(400,'Choisis 4 à 100 slots, de deux en deux.');
   if(!['pc','crossplay'].includes(profile.platform))throw bad(422,'Fournisseur console agréé requis.');
   if(profile.gameKey==='7dtd'&&profile.platform==='crossplay'&&profile.slots>8)throw bad(422,'7DTD crossplay : maximum 8 slots.');
-  const mapId=String(data.mapId||spec.maps[0]||'');
+  const selectedMoon=profile.gameKey==='dayz'&&String(profile.map||'').trim().toLowerCase()==='the moon';
+  const mapId=String(data.mapId||(selectedMoon?'the-moon':spec.maps[0])||'');
   const catalogueMap=(mapCatalogue[profile.gameKey]||[]).find(m=>m.name.toLowerCase()===String(profile.map||'').trim().toLowerCase());
   if(catalogueMap?.kind==='announced')throw bad(422,'Carte annoncée : disponibilité éditeur à confirmer avant installation.');
   if(spec.auto&&!spec.maps.includes(mapId))throw bad(422,'Sélectionne une carte officiellement intégrée.');
@@ -393,7 +394,7 @@ async function action(req,res,url){
   const modIds=Array.isArray(data.modIds)?[...new Set(data.modIds)]:[];
   const validMod=profile.gameKey==='arma-reforger'?/^[0-9a-f]{16}$/i:['ark-asa','dayz'].includes(profile.gameKey)?/^[1-9]\d{0,12}$/:null;
   if(modIds.length>100||modIds.some(id=>typeof id!=='string'||!validMod||!validMod.test(id)))throw bad(400,'Identifiants de mods non valides pour ce jeu.');
-  if(profile.gameKey==='dayz'&&(modIds.length||['namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux'].includes(mapId))&&!steamUser)throw bad(400,'Compte Steam DayZ requis pour Workshop.');
+  if(profile.gameKey==='dayz'&&(modIds.length||['namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux','the-moon'].includes(mapId))&&!steamUser)throw bad(400,'Compte Steam DayZ requis pour Workshop.');
   if(modIds.length)args.push('-ModIdList',modIds.join(','));
   if(mapId==='community'){
    const v=String(data.customMapValue||'');
@@ -405,7 +406,7 @@ async function action(req,res,url){
    if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
    args.push('-PublisherEntitlementApproved');
   }
-  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté'};
+  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté','moon-mission-unavailable':'Mission The Moon introuvable ou ambiguë dans le Workshop et sur le GitHub du créateur'};
   const job={state:'installation',stage:phases.preflight,at:new Date().toISOString()};
   localInstallJobs.set(profile.id,job);
   const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:['inherit','pipe','pipe']});

@@ -72,10 +72,14 @@ if($GameKey -eq 'dayz' -and (!$MapId -or $MapId -in @('chernarusplus','livonia',
  & (Join-Path $PSScriptRoot 'Install-CMDOfficialDayZMission.ps1') -ServerRoot $dir -MapId $official -Slots $Slots
 }
 $terrainArgs=''
-if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux')){
+if($GameKey -eq 'dayz' -and $MapId -in @('namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux','the-moon')){
  if(!$SteamUser){throw 'A licensed Steam account is required for DayZ Workshop; choose it before installation.'}
  Install-Stage 'workshop'
- $terrainArgs=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser
+ $terrain=& (Join-Path $PSScriptRoot 'Install-CMDDayZTerrain.ps1') -MapId $MapId -ServerRoot $dir -SteamCmdPath $steam -SteamUser $SteamUser
+ if($MapId -eq 'the-moon'){
+  $terrainArgs=$terrain.LaunchArgs
+  $CustomMapValue=$terrain.Mission
+ }else{$terrainArgs=$terrain}
 }
 $mods=@($ModIdList -split ',' | Where-Object {$_})
 if($GameKey -eq 'dayz' -and $mods.Count){
