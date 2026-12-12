@@ -84,6 +84,15 @@ test('DayZ map lists only installed missions and modifies existing serverDZ.cfg,
  const r=await call('/api/maps?id='+id(dz.id));
  assert.equal(r.status,200);
  assert.deepEqual(new Set(r.data.maps.map(x=>x.id)),new Set(['dayzOffline.chernarusplus','dayzOffline.enoch']));
+ const custom=join(dayz,'mpmissions','custom.moon');
+ await mkdir(join(custom,'db'),{recursive:true});
+ await writeFile(join(custom,'init.c'),'void main() {}');
+ assert.ok(!(await call('/api/maps?id='+id(dz.id))).data.maps.some(x=>x.id==='custom.moon'));
+ await writeFile(join(custom,'db','types.xml'),'<types/>');
+ assert.ok((await call('/api/maps?id='+id(dz.id))).data.maps.some(x=>x.id==='custom.moon'));
+ const selected=await call('/api/maps?id='+id(dz.id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({map:'custom.moon',confirmStopped:true})});
+ assert.equal(selected.status,200);
+ assert.match(await readFile(join(dayz,'serverDZ.cfg'),'utf8'),/custom[.]moon/);
  let res=await call('/api/maps?id='+id(dz.id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({map:'dayzOffline.chernarusplus'})});
  assert.equal(res.status,400);
  res=await call('/api/maps?id='+id(dz.id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({map:'dayzOffline.chernarusplus',confirmStopped:true})});

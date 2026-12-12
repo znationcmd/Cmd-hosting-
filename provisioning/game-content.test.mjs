@@ -56,3 +56,11 @@ test("DayZ terrain presets supply required mods",()=>{
  assert.equal(m.ok,true);assert.deepEqual(m.modIds,["2289456201","2289461232"]);assert.equal(m.map.mission,"regular.namalsk");
  assert.ok(mapsForGame("dayz").maps.some(x=>x.id==="nasdara"));
 });
+
+test("The Moon requires its Workshop mod and separately installed mission files",()=>{
+ const m=validateContentSelection({game:"dayz",mapId:"the-moon"});
+ assert.equal(m.ok,true);
+ assert.deepEqual(m.modIds,["3853328683"]);
+ assert.equal(m.map.missionRequired,true);
+ assert.equal(m.contentInstalled,false);
+});

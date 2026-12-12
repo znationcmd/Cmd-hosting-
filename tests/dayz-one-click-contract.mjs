@@ -6,8 +6,8 @@ const launcher=readFileSync(new URL('../scripts/INSTALLER-DAYZ-PC-UN-CLIC.cmd',i
 
 test('DayZ setup obtains real dedicated server only from Valve SteamCMD app 223350',()=>{
  assert.match(script,/steamcdn-a\.akamaihd\.net\/client\/installer\/steamcmd\.zip/);
- assert.match(script,/\+app_update' '223350' 'validate'/);
- assert.match(script,/Success! App '223350' fully installed/);
+ assert.match(script,/\+app_update'\s*,\s*'223350'\s*,\s*'validate'/);
+ assert.match(script,/\$process\.ExitCode -ne 0/);
  assert.match(script,/appmanifest_223350\.acf/);
  assert.match(script,/DayZServer_x64\.exe/);
  assert.match(script,/StateFlags/);
