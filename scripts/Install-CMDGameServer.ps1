@@ -46,8 +46,18 @@ foreach($path in $forbidden){
 }
 $dest=[IO.Path]::GetFullPath((Join-Path (Join-Path $root $ServerId) $item.slug))
 if(!$dest.StartsWith($root.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)){throw "Destination outside approved root."}
-if((Test-Path -LiteralPath $dest) -and (Get-ChildItem -LiteralPath $dest -Force | Select-Object -First 1)){
- throw "Target already has files. Never overwrite existing rentals: use backup/update workflow."
+if(Test-Path -LiteralPath $dest){
+ $folder=Get-Item -LiteralPath $dest -Force
+ if(!$folder.PSIsContainer -or ($folder.Attributes -band [IO.FileAttributes]::ReparsePoint)){
+  throw "Invalid target directory."
+ }
+ $entries=@(Get-ChildItem -LiteralPath $dest -Force)
+ $emptySteamApps=($entries.Count -eq 1 -and $entries[0].Name -eq 'steamapps' -and
+  $entries[0].PSIsContainer -and !($entries[0].Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+  !(Get-ChildItem -LiteralPath $entries[0].FullName -Force | Select-Object -First 1))
+ if($entries.Count -and !$emptySteamApps){
+  throw "Target already has files. Never overwrite existing rentals: use backup/update workflow."
+ }
 }
 $drive=New-Object IO.DriveInfo ($root.Substring(0,1))
 $free=[int64]$drive.AvailableFreeSpace
@@ -97,10 +107,12 @@ try{
 }finally{$ErrorActionPreference=$nativePreference}
 $steamOutput | ForEach-Object {Write-Host ([string]$_)}
 if($steamExit -ne 0){
+ [Console]::WriteLine("CMD_LOCAL_STAGE:steam-install-failed")
  throw "SteamCMD failed. For DayZ or restricted content, authenticate a licensed Steam account locally first. No password is stored by CMD Hosting; partial files are retained."
 }
 $exe=Join-Path $dest $item.exe
 if(!(Test-Path -LiteralPath $exe -PathType Leaf)){
+ [Console]::WriteLine("CMD_LOCAL_STAGE:steam-incomplete")
  throw "Expected executable missing; installation is incomplete."
 }
 Write-Host "Server binary found: $exe. NOT started or verified." -ForegroundColor Green

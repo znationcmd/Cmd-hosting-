@@ -384,7 +384,16 @@ async function action(req,res,url){
    throw e;
   }
   const directory=path.join(installRoot,profile.id,profile.gameKey);
-  try{await lstat(directory);throw bad(409,'Dossier existant : associe-le sans écraser ses fichiers.')}catch(e){if(e.code!=='ENOENT')throw e}
+  const existingDirectory=await lstat(directory).catch(e=>{if(e.code!=='ENOENT')throw e;return null});
+  if(existingDirectory){
+   const conflict=()=>bad(409,'Dossier existant avec fichiers ou lien : associe une installation complète sans écraser ses fichiers.');
+   if(!existingDirectory.isDirectory()||existingDirectory.isSymbolicLink())throw conflict();
+   if(await realpath(directory)!==path.join(await realpath(installRoot),profile.id,profile.gameKey))throw conflict();
+   const entries=await readdir(directory,{withFileTypes:true});
+   const emptySteamApps=entries.length===1&&entries[0].name==='steamapps'&&entries[0].isDirectory()&&!entries[0].isSymbolicLink()
+    &&(await readdir(path.join(directory,'steamapps'))).length===0;
+   if(entries.length&&!emptySteamApps)throw conflict();
+  }
   const args=['-NoProfile','-ExecutionPolicy','Bypass','-File',localInstaller,'-GameKey',profile.gameKey,'-ServerId',profile.id,'-InstallRoot',installRoot,'-Slots',String(profile.slots),'-Platform',profile.platform,'-AcceptPublisherTerms'];
   if(spec.auto)args.push('-MapId',mapId,'-Start');
   const steamUser=String(data.steamUser||'').trim();
@@ -406,7 +415,7 @@ async function action(req,res,url){
    if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
    args.push('-PublisherEntitlementApproved');
   }
-  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','disk-space':'Espace disque insuffisant sur le disque des installations','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté','moon-mission-unavailable':'Mission The Moon introuvable ou ambiguë dans le Workshop et sur le GitHub du créateur'};
+  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','disk-space':'Espace disque insuffisant sur le disque des installations','steam-install-failed':'SteamCMD a refusé la connexion ou interrompu le téléchargement','steam-incomplete':'SteamCMD n’a pas livré le serveur dédié','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté','moon-mission-unavailable':'Mission The Moon introuvable ou ambiguë dans le Workshop et sur le GitHub du créateur'};
   const job={state:'installation',stage:phases.preflight,at:new Date().toISOString()};
   localInstallJobs.set(profile.id,job);
   const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:['inherit','pipe','pipe']});
@@ -430,6 +439,8 @@ async function action(req,res,url){
    try{
     const startupFailed=code!==0&&job.stage===phases.startup;
     if(code!==0&&job.stage===phases['disk-space'])throw Error('Libère de la place sur le disque affiché dans Dossier prévu ou relance CMD Hosting avec CMD_SERVERS_ROOT sur un disque disposant de suffisamment d’espace.');
+    if(code!==0&&job.stage===phases['steam-install-failed'])throw Error('Vérifie le compte propriétaire du jeu et valide Steam Guard dans la fenêtre SteamCMD si demandé. Un dossier vide peut être réutilisé.');
+    if(code!==0&&job.stage===phases['steam-incomplete'])throw Error('Exécutable du serveur dédié absent. Consulte Espace disque et le journal SteamCMD dans tools/steamcmd/logs.');
     if(code!==0&&!startupFailed)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
     const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
     if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');
