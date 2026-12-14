@@ -1596,8 +1596,8 @@
       },
       {
         "name": "Dragontopia",
-        "kind": "announced",
-        "availabilityVerified": false
+        "kind": "dlc",
+        "availabilityVerified": true
       },
       {
         "name": "Althemia",

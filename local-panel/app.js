@@ -394,11 +394,11 @@ async function installRental(item,install){
      modIds=ids.split(',').map(x=>x.trim()).filter(Boolean);
      if(mapId==='community'&&!modIds.length)throw Error('Ajoute les IDs de la carte et de ses dépendances.');
     }
-    if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
+    if(['sakhal','nasdara','lost-colony','astraeos','dragontopia'].includes(mapId)&&!confirm('Confirme les droits éditeur requis pour cette carte DLC. Aucun achat automatique.'))return;
     if(!confirm('Installer '+item.gameName+' sur CE PC, sans paiement ? Confirme les conditions des éditeurs et le téléchargement. '+(item.installer.auto?'Démarrage après installation.':'Configuration supplémentaire nécessaire après téléchargement.')))return;
     if(install)install.disabled=true;
     try{
-    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,steamUser,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)})});
+    const r=await api('/api/library/profiles/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:item.id,mapId,modIds,customMapValue,steamUser,confirmed:true,publisherTermsAccepted:true,publisherEntitlementApproved:['sakhal','nasdara','lost-colony','astraeos','dragontopia'].includes(mapId)})});
     notice(r.autoStart?'Installation et démarrage demandés. Consulte le statut.':'Téléchargement officiel demandé.');await refreshLifetime();
     }finally{if(install)install.disabled=false;}
 }

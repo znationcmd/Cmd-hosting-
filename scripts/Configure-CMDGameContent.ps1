@@ -35,7 +35,7 @@ $maps=@{
  dayz=@{chernarusplus='dayzOffline.chernarusplus';livonia='dayzOffline.enoch';sakhal='dayzOffline.sakhal';nasdara='dayzOffline.nasdara';namalsk='regular.namalsk';'namalsk-hardcore'='hardcore.namalsk';deerisle='empty.deerisle';'takistan-plus'='Offline.TakistanPlus';'lux-redux'='dayzOffline.Lux'}
  'ark-asa'=@{'the-island'='TheIsland_WP';'the-center'='TheCenter_WP';'scorched-earth'='ScorchedEarth_WP';
   aberration='Aberration_WP';extinction='Extinction_WP';ragnarok='Ragnarok_WP';
-  valguero='Valguero_WP';astraeos='Astraeos_WP';'lost-colony'='LostColony_WP'}
+  valguero='Valguero_WP';astraeos='Astraeos_WP';'lost-colony'='LostColony_WP';dragontopia='Dragontopia_WP'}
  'arma-reforger'=@{'everon-conflict'='{ECC61978EDCC2B5A}Missions/23_Campaign.conf';
   'everon-gm'='{59AD59368755F41A}Missions/21_GM_Eden.conf';
   'arland-gm'='{2BBBE828037C6F4B}Missions/22_GM_Arland.conf';'kolguyev-gm'='{F45C6C15D31252E6}Missions/27_GM_Cain.conf';'everon-north-conflict'='{C700DB41F0C546E1}Missions/23_Campaign_NorthCentral.conf'}
@@ -56,7 +56,7 @@ if($GameKey -eq 'dayz' -and $MapId -eq 'the-moon'){
  if(!$maps[$GameKey].ContainsKey($MapId)){throw 'Wrong map for selected game.'}
  $mapValue=[string]$maps[$GameKey][$MapId]
 }
-if(@('sakhal','nasdara','lost-colony','astraeos') -contains $MapId -and !$PublisherEntitlementApproved){throw 'Publisher map entitlement not confirmed.'}
+if(@('sakhal','nasdara','lost-colony','astraeos','dragontopia') -contains $MapId -and !$PublisherEntitlementApproved){throw 'Publisher map entitlement not confirmed.'}
 $mods=@($ModIds|Where-Object {$null -ne $_}|Select-Object -Unique)
 if($mods.Count -gt 100){throw 'Too many mods.'}
 foreach($id in $mods){

@@ -37,7 +37,7 @@ const localInstallJobs=new Map();
 const localInstaller=path.resolve(HERE,'..','scripts','Installer-CMDGame-Local.ps1');
 const localInstallGames=Object.freeze({
  dayz:{auto:true,maps:['chernarusplus','livonia','sakhal','nasdara','namalsk','namalsk-hardcore','deerisle','takistan-plus','lux-redux','the-moon']},
- 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','astraeos','lost-colony','community']},
+ 'ark-asa':{auto:true,maps:['the-island','the-center','scorched-earth','aberration','extinction','ragnarok','valguero','astraeos','lost-colony','dragontopia','community']},
  'arma-reforger':{auto:true,maps:['everon-conflict','everon-gm','arland-gm','kolguyev-gm','everon-north-conflict','community']},
  '7dtd':{auto:true,maps:['navezgane','random-world']},
  palworld:{auto:true,maps:['existing-world']},
@@ -402,11 +402,11 @@ async function action(req,res,url){
    if(!modIds.length||!valid.test(v)||v.includes('..'))throw bad(400,'Nom de lancement et IDs des mods requis.');
    args.push('-CustomMapValue',v);
   }
-  if(['sakhal','nasdara','lost-colony','astraeos'].includes(mapId)){
+  if(['sakhal','nasdara','lost-colony','astraeos','dragontopia'].includes(mapId)){
    if(data.publisherEntitlementApproved!==true)throw bad(400,'Confirme les droits nécessaires pour cette carte.');
    args.push('-PublisherEntitlementApproved');
   }
-  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté','moon-mission-unavailable':'Mission The Moon introuvable ou ambiguë dans le Workshop et sur le GitHub du créateur'};
+  const phases={preflight:'Vérification des ressources et dossiers',steamcmd:'Préparation de SteamCMD','disk-space':'Espace disque insuffisant sur le disque des installations','game-download':'Connexion Steam et téléchargement du jeu (voir la fenêtre SteamCMD)',workshop:'Téléchargement de la carte et des mods Workshop',configuration:'Configuration du serveur',startup:'Démarrage du processus de jeu','runtime-verified':'Processus de jeu détecté','moon-mission-unavailable':'Mission The Moon introuvable ou ambiguë dans le Workshop et sur le GitHub du créateur'};
   const job={state:'installation',stage:phases.preflight,at:new Date().toISOString()};
   localInstallJobs.set(profile.id,job);
   const child=spawn('powershell.exe',args,{cwd:path.dirname(localInstaller),windowsHide:false,stdio:['inherit','pipe','pipe']});
@@ -429,6 +429,7 @@ async function action(req,res,url){
    if(spawnFailed)return;
    try{
     const startupFailed=code!==0&&job.stage===phases.startup;
+    if(code!==0&&job.stage===phases['disk-space'])throw Error('Libère de la place sur le disque affiché dans Dossier prévu ou relance CMD Hosting avec CMD_SERVERS_ROOT sur un disque disposant de suffisamment d’espace.');
     if(code!==0&&!startupFailed)throw Error('Installation interrompue (code '+code+'). Vérifie la dernière étape et la fenêtre SteamCMD. Les fichiers sont conservés.');
     const receipt=JSON.parse(await readFile(path.join(directory,'cmdhosting-steam-validation.json'),'utf8'));
     if(receipt.steamValidated!==true)throw Error('Validation Steam manquante.');

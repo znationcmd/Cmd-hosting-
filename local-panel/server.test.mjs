@@ -385,10 +385,10 @@ test('The full owner map inventory is exposed without claiming installation',asy
   const maps=r.data.suggestions.find(g=>g.key===key).maps;
   assert.equal(maps.length,count);
   assert.equal(new Set(maps.map(m=>m.name)).size,count);
-  assert.ok(maps.every(m=>m.availabilityVerified===false));
+  assert.deepEqual(maps.filter(m=>m.availabilityVerified).map(m=>m.name), key==='ark-asa'?['Dragontopia']:[]);
  }
  assert.ok(r.data.suggestions.find(g=>g.key==='dayz').maps.some(m=>m.name==='Nasdara (Badlands)'));
- assert.equal(r.data.suggestions.find(g=>g.key==='ark-asa').maps.filter(m=>m.kind==='announced').length,5);
+ assert.equal(r.data.suggestions.find(g=>g.key==='ark-asa').maps.filter(m=>m.kind==='announced').length,4);
 });
 
 test('Map search, category filtering and ANOMALIA without surface metadata',async()=>{

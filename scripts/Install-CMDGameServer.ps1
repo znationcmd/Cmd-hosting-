@@ -63,7 +63,7 @@ if(!$Install){
  return
 }
 if(!$AcceptPublisherTerms){throw "Specify -AcceptPublisherTerms after checking the game's EULA/license."}
-if($free -lt ([int64]$item.min*1GB)){throw "Insufficient free disk space."}
+if($free -lt ([int64]$item.min*1GB)){[Console]::WriteLine("CMD_LOCAL_STAGE:disk-space");throw "Insufficient free disk space."}
 if(!$SteamCmdPath){throw "Provide a local copy of official SteamCMD with -SteamCmdPath."}
 $steam=[IO.Path]::GetFullPath($SteamCmdPath)
 if([IO.Path]::GetFileName($steam) -ine 'steamcmd.exe' -or !(Test-Path -LiteralPath $steam -PathType Leaf)){throw "steamcmd.exe not found."}

@@ -21,7 +21,7 @@ if not exist "%~dp0local-panel\server.mjs" (
  pause
  exit /b 1
 )
-set "CMD_SERVERS_ROOT=C:\CMD-Servers"
+if not defined CMD_SERVERS_ROOT set "CMD_SERVERS_ROOT=%SystemDrive%\CMD-Servers"
 echo [CMD Hosting] Recherche des mises a jour automatiques officielles...
 if exist "%~dp0local-panel\updater.mjs" (
  where node.exe >nul 2>nul
@@ -63,7 +63,7 @@ if "%MODE%"=="2" (
 )
 set "CMD_FILES_PORT=8788"
 echo.
-echo Les installations peuvent etre dans C:\CMD-Servers\identifiant\nom-du-jeu.
+echo Dossier des installations : %CMD_SERVERS_ROOT%
 echo Pour associer un autre jeu, utiliser "Associer un serveur existant" dans le panneau.
 echo.
 echo La CLE ADMINISTRATEUR sera affichee ci-dessous : ne la communique a personne.
